@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اطلب مقاضيك</title>
+<style>
+:root{
+  --green:#1f7a4d; --green-d:#15603b; --green-l:#e6f3ec;
+  --bg:#f6f7f5; --card:#fff; --ink:#1c2420; --muted:#6b7670;
+  --line:#e3e7e4; --warn:#b4481d; --warn-l:#fbeee8;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 120px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+header h1{font-size:1.25rem;margin:0}
+.demo-tag{font-size:.72rem;background:var(--warn-l);color:var(--warn);padding:2px 10px;border-radius:99px;white-space:nowrap}
+.branches{display:flex;gap:8px;margin-bottom:14px}
+.branches button{flex:1;padding:10px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;font:inherit;cursor:pointer}
+.branches button.on{border-color:var(--green);background:var(--green-l);color:var(--green-d);font-weight:700}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.box label{display:block;font-weight:700;margin-bottom:6px}
+textarea,input[type=text]{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--green)}
+.err{border-color:var(--warn)!important}
+.btn{display:inline-block;border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--green);color:#fff}
+.btn:hover{background:var(--green-d)}
+.btn.ghost{background:transparent;color:var(--green-d);border:1.5px solid var(--green)}
+.btn.ghost:hover{background:var(--green-l)}
+.btn.block{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:5px 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font:inherit;font-size:.88rem;cursor:pointer}
+.chip:hover{border-color:var(--green);color:var(--green-d)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.sortbar{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+.sortbar button{padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;font:inherit;font-size:.85rem;cursor:pointer}
+.sortbar button.on{background:var(--green);border-color:var(--green);color:#fff}
+.group h2{font-size:1.02rem;margin:18px 0 8px}
+.group h2 small{color:var(--muted);font-weight:400}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.item.out{opacity:.55}
+.item .nm{font-weight:600}
+.item .sz{color:var(--muted);font-size:.85rem}
+.price{font-weight:700;color:var(--green-d);white-space:nowrap}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--green);background:#fff;color:var(--green-d);font-size:1.15rem;line-height:1;cursor:pointer}
+.stepper b{min-width:22px;text-align:center}
+.add{padding:7px 14px;border-radius:10px;border:1.5px solid var(--green);background:#fff;color:var(--green-d);font:inherit;font-weight:700;cursor:pointer}
+.nores{background:var(--warn-l);border-radius:14px;padding:12px;color:var(--warn)}
+.nores .btn{margin-top:8px;padding:7px 14px}
+.empty{text-align:center;color:var(--muted);padding:20px 0}
+.bar{position:fixed;inset-inline:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);display:none}
+.bar.show{display:block}
+.bar .btn{max-width:608px;margin:0 auto;display:flex;justify-content:space-between}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:10}
+.overlay.open{display:block}
+.sheet{position:absolute;inset-inline:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px;max-width:640px;margin:0 auto}
+.sheet h3{margin:0 0 10px}
+.radios label{display:block;font-weight:400;margin:2px 0}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:1.05rem;margin:10px 0 4px}
+.note{color:var(--muted);font-size:.8rem}
+footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="storeName"></h1>
+    <span class="demo-tag">نسخة تجريبية - الأسعار وهمية</span>
+  </header>
+
+  <div class="branches" id="branches"></div>
+
+  <div class="box">
+    <label for="list">وش تبين تطلبين؟ اكتبي قائمتك</label>
+    <textarea id="list" placeholder="مثال: لبنة قشطة تفاح عصير"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" data-act="search">ابحثي</button>
+      <button class="btn ghost" data-act="clear">مسح</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div id="sortbar" class="sortbar" hidden></div>
+  <div id="results"><p class="empty">اكتبي قائمتك فوق أو اختاري قسم من الأقسام</p></div>
+
+  <footer>هذا النموذج تجريبي لعرض الفكرة. الأسعار والمنتجات غير حقيقية.</footer>
+</div>
+
+<div class="bar" id="bar">
+  <button class="btn" data-act="openCart"><span id="barCount"></span><span id="barTotal"></span></button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <div class="row"><h3>سلتك</h3><button class="btn ghost" data-act="closeCart" style="padding:5px 12px">إغلاق</button></div>
+    <div id="cartItems"></div>
+    <div class="total"><span>الإجمالي التقريبي</span><span id="cartTotal"></span></div>
+    <p class="note">السعر النهائي يتأكد منه الفرع عند تجهيز الطلب.</p>
+
+    <div class="box">
+      <label for="cName">الاسم</label>
+      <input type="text" id="cName" autocomplete="name">
+      <label for="cAddr" style="margin-top:10px">العنوان</label>
+      <input type="text" id="cAddr" autocomplete="street-address" placeholder="الحي، الشارع، رقم المبنى">
+    </div>
+
+    <div class="box radios">
+      <label>إذا ما توفر منتج:</label>
+      <label><input type="radio" name="sub" value="استبدلوه بما يناسب" checked> استبدلوه بما يناسب</label>
+      <label><input type="radio" name="sub" value="احذفوه من الطلب"> احذفوه من الطلب</label>
+      <label><input type="radio" name="sub" value="اتصلوا بي"> اتصلوا بي</label>
+    </div>
+
+    <button class="btn block" data-act="send">أرسل الطلب عبر واتساب</button>
+  </div>
+</div>
+
+<script>
+/* ============ CONFIG: change these for each store ============ */
+const CONFIG = {
+  storeName: 'سوبرماركت تجريبي',
+  currency: 'ريال',
+  branches: [
+    { id: 'shifa', name: 'الشفا', phone: '966500000000' }, // phone: country code + number, no + or 0
+    { id: 'badr',  name: 'بدر',   phone: '966500000000' }
+  ]
+};
+
+/* ============ CATALOG (fake demo data) ============ */
+// P(name, size, price, category, extra keywords, branches where it is out of stock)
+const P = (name, size, price, cat, kw = [], out = []) => ({ name, size, price, cat, kw, out });
+const RAW = [
+  // dairy & eggs
+  P('لبنة سادة','500 جم',8.5,'ألبان وبيض',['زبادي']),
+  P('لبنة سادة','250 جم',5,'ألبان وبيض',['زبادي']),
+  P('لبنة بالزيتون','200 جم',6.5,'ألبان وبيض'),
+  P('قشطة','170 جم',6.5,'ألبان وبيض',['كريمة','قشدة']),
+  P('قشطة','100 جم',4,'ألبان وبيض',['كريمة','قشدة']),
+  P('كريمة طبخ','250 مل',7,'ألبان وبيض',['قشطة']),
+  P('حليب طازج كامل الدسم','1 لتر',6.5,'ألبان وبيض'),
+  P('حليب طويل الأجل','1 لتر',6,'ألبان وبيض'),
+  P('حليب قليل الدسم','2 لتر',11,'ألبان وبيض'),
+  P('لبن رائب','1 لتر',5.5,'ألبان وبيض',['لبن']),
+  P('زبادي طبيعي','170 جم',2.5,'ألبان وبيض',['لبن']),
+  P('جبنة شرائح','200 جم',9,'ألبان وبيض',['جبن']),
+  P('جبنة موزاريلا','400 جم',18,'ألبان وبيض',['جبن']),
+  P('جبنة مثلثات','8 قطع',7,'ألبان وبيض',['جبن']),
+  P('زبدة','200 جم',11,'ألبان وبيض',['سمن']),
+  P('بيض','30 حبة',17,'ألبان وبيض',['بيضة'],['badr']),
+  P('بيض','12 حبة',8,'ألبان وبيض',['بيضة']),
+  // vegetables
+  P('طماطم','1 كجم',4.5,'خضار',['بندورة']),
+  P('خيار','1 كجم',4,'خضار'),
+  P('بصل','1 كجم',3,'خضار'),
+  P('بطاطس','1 كجم',4,'خضار',['بطاطا']),
+  P('جزر','1 كجم',3.5,'خضار'),
+  P('خس','1 حبة',3.5,'خضار'),
+  P('فلفل رومي ألوان','500 جم',6,'خضار'),
+  P('ليمون','500 جم',5,'خضار'),
+  P('ثوم','250 جم',5,'خضار'),
+  P('كوسا','1 كجم',4.5,'خضار'),
+  P('باذنجان','1 كجم',5,'خضار'),
+  P('بقدونس','1 ربطة',1.5,'خضار',['خضرة']),
+  P('نعناع','1 ربطة',1.5,'خضار',['خضرة']),
+  // fruit
+  P('تفاح أحمر','1 كجم',9,'فواكه'),
+  P('تفاح أخضر','1 كجم',10,'فواكه'),
+  P('موز','1 كجم',6,'فواكه'),
+  P('برتقال','1 كجم',5.5,'فواكه'),
+  P('عنب أخضر','500 جم',9,'فواكه',[],['shifa']),
+  P('فراولة','250 جم',8,'فواكه',[],['shifa']),
+  P('بطيخ','1 حبة',14,'فواكه'),
+  P('تمر سكري','1 كجم',22,'فواكه'),
+  P('رمان','1 كجم',10,'فواكه'),
+  P('مانجو','1 كجم',12,'فواكه'),
+  // drinks
+  P('عصير برتقال','1 لتر',7,'مشروبات',['جوس']),
+  P('عصير تفاح','1 لتر',6.5,'مشروبات',['جوس']),
+  P('عصير مانجو','1 لتر',7,'مشروبات',['جوس']),
+  P('عصير ليمون ونعناع','1 لتر',8,'مشروبات',['جوس']),
+  P('مياه شرب','12 × 330 مل',8,'مشروبات',['ماء','موية']),
+  P('مياه شرب','6 × 1.5 لتر',9,'مشروبات',['ماء','موية']),
+  P('مشروب غازي','6 علب',14,'مشروبات',['بيبسي','كولا']),
+  P('شاي أحمر','100 كيس',12,'مشروبات',['شاهي']),
+  P('قهوة عربية','250 جم',15,'مشروبات'),
+  P('قهوة سريعة الذوبان','100 جم',18,'مشروبات',['نسكافيه']),
+  // bakery
+  P('خبز توست','1 كيس',5,'مخبوزات',['خبز']),
+  P('خبز عربي','1 كيس',3,'مخبوزات',['خبز']),
+  P('صمون','6 حبات',5,'مخبوزات',['خبز']),
+  P('كرواسون','6 قطع',9,'مخبوزات'),
+  P('دقيق','2 كجم',8,'مخبوزات',['طحين']),
+  // canned & pantry
+  P('تونة','3 علب',11,'معلبات',['سمك']),
+  P('فول معلب','400 جم',3,'معلبات'),
+  P('حمص معلب','400 جم',3.5,'معلبات'),
+  P('معجون طماطم','200 جم',2.5,'معلبات',['صلصة']),
+  P('ذرة معلبة','340 جم',4,'معلبات'),
+  P('مربى فراولة','400 جم',8,'معلبات',['مربى']),
+  P('عسل','250 جم',20,'معلبات'),
+  P('زيت زيتون','500 مل',28,'معلبات',['زيت']),
+  P('زيت نباتي','1.5 لتر',13,'معلبات',['زيت']),
+  // rice & grains
+  P('أرز بسمتي','5 كجم',40,'أرز وحبوب',['رز']),
+  P('أرز مصري','2 كجم',12,'أرز وحبوب',['رز']),
+  P('مكرونة اسباغيتي','400 جم',3.5,'أرز وحبوب',['معكرونة','باستا']),
+  P('شعيرية','400 جم',3,'أرز وحبوب'),
+  P('عدس','1 كجم',9,'أرز وحبوب'),
+  P('شوفان','500 جم',7,'أرز وحبوب',['فطور']),
+  P('سكر','2 كجم',9,'أرز وحبوب'),
+  P('ملح','1 كجم',1.5,'أرز وحبوب'),
+  // meat
+  P('دجاج كامل مبرد','1 كجم',15,'لحوم ودواجن',['فراخ']),
+  P('صدور دجاج','1 كجم',24,'لحوم ودواجن',['فراخ'],['badr']),
+  P('لحم غنم','1 كجم',58,'لحوم ودواجن',['خروف']),
+  P('لحم بقري مفروم','500 جم',25,'لحوم ودواجن',['لحم','كفتة']),
+  // cleaning
+  P('سائل غسيل صحون','1 لتر',9,'تنظيف ومنظفات',['صابون','جلي']),
+  P('مسحوق غسيل','3 كجم',25,'تنظيف ومنظفات',['غسيل']),
+  P('معطر جو','300 مل',12,'تنظيف ومنظفات'),
+  P('مناديل','5 علب',14,'تنظيف ومنظفات'),
+  P('أكياس نفايات','30 حبة',7,'تنظيف ومنظفات',['زبالة'])
+];
+
+const CHIPS = ['ألبان','خضار','فواكه','مشروبات','مخبوزات','معلبات','أرز','لحوم','تنظيف'];
+
+/* ============ SMART SEARCH (pure logic, no DOM) ============ */
+// Make Arabic text comparable: remove diacritics, unify letter shapes
+const norm = s => String(s).toLowerCase()
+  .replace(/[\u064B-\u0652\u0640]/g, '')
+  .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+  .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
+const stripAl = w => (w.length > 3 && w.startsWith('ال')) ? w.slice(2) : w;
+const wordsOf = s => norm(s).split(/[\s\-]+/).map(stripAl).filter(Boolean);
+
+// Words that are not products ("I want", "please"...)
+const STOP = new Set(['ابغي','ابغا','ابي','ابا','ابغى','بدي','اريد','ودي','عندكم','لو','سمحت','فضلك','من','مع','كم','ولو','يا','و','مو','شي','شيء','ما','في'].map(norm));
+
+const PRODUCTS = RAW.map((p, i) => ({
+  ...p, id: i,
+  nameWords: wordsOf(p.name),
+  words: [...new Set([...wordsOf(p.name), ...p.kw.flatMap(wordsOf), ...wordsOf(p.cat)])]
+}));
+
+// Edit distance (to forgive small typos)
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  if (Math.abs(m - n) > 1) return 9;
+  const d = Array.from({ length: m + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++)
+    for (let j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[m][n];
+}
+
+// Strict: same word, or the word starts with what was typed
+const strictMatch = (w, t) => w === t || (t.length >= 3 && w.startsWith(t));
+// Fuzzy: forgives one typo. Only used when strict finds nothing at all.
+const fuzzyMatch = (w, t) => t.length >= 4 && w.length >= 4 && lev(w, t) <= 1;
+
+// All products that match every term. Higher score = better match.
+function search(terms) {
+  const run = match => PRODUCTS
+    .filter(p => terms.every(t => p.words.some(w => match(w, t))))
+    .map(p => ({
+      p,
+      score: terms.reduce((s, t) => s + (p.nameWords.some(w => w === t) ? 3 : p.nameWords.some(w => match(w, t)) ? 2 : 1), 0)
+    }));
+  const strict = run(strictMatch);
+  return strict.length ? strict : run((w, t) => strictMatch(w, t) || fuzzyMatch(w, t));
+}
+
+// Does a product name contain the two words next to each other, in this order? ("عصير تفاح" yes, "تفاح عصير" no)
+function phrase(a, b) {
+  return PRODUCTS.some(p => p.nameWords.some((w, i) =>
+    strictMatch(w, a) && p.nameWords[i + 1] !== undefined && strictMatch(p.nameWords[i + 1], b)));
+}
+const hasStrict = t => PRODUCTS.some(p => p.words.some(w => strictMatch(w, t)));
+
+// Turn "لبنة وقشطة تفاح عصير" into groups: [{label, terms}]
+function parseList(text) {
+  const raws = text.split(/[\s,،؛;\n\r]+/).filter(Boolean);
+  const items = [];
+  for (const raw of raws) {
+    let label = raw, term = stripAl(norm(raw));
+    if (STOP.has(term) || term.length < 2) continue;
+    if (!hasStrict(term) && raw.startsWith('و') && raw.length > 3) {
+      // maybe "وقشطة" = "و" + "قشطة"
+      const alt = stripAl(norm(raw.slice(1)));
+      if (hasStrict(alt)) { label = raw.slice(1); term = alt; }
+    }
+    items.push({ label, term });
+  }
+  const groups = [];
+  for (let i = 0; i < items.length; i++) {
+    const a = items[i], b = items[i + 1];
+    if (b && phrase(a.term, b.term)) {
+      groups.push({ label: a.label + ' ' + b.label, terms: [a.term, b.term] });
+      i++;
+    } else groups.push({ label: a.label, terms: [a.term] });
+  }
+  return groups;
+}
+/* ---- UI ---- */
+
+/* ============ STATE ============ */
+const state = { branch: CONFIG.branches[0].id, groups: [], sort: 'best', cart: {} };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => (Math.round(n * 100) / 100).toString().replace(/\.0+$/, '') + ' ' + CONFIG.currency;
+const branchObj = () => CONFIG.branches.find(b => b.id === state.branch);
+
+function store(key, val) {
+  try { if (val === undefined) return localStorage.getItem(key) || ''; localStorage.setItem(key, val); } catch (e) { return ''; }
+}
+
+/* ============ RENDER ============ */
+function renderBranches() {
+  $('branches').innerHTML = CONFIG.branches.map(b =>
+    `<button data-act="branch" data-id="${esc(b.id)}" class="${b.id === state.branch ? 'on' : ''}">فرع ${esc(b.name)}</button>`).join('');
+}
+
+function renderChips() {
+  $('chips').innerHTML = CHIPS.map(c => `<button class="chip" data-act="chip" data-v="${esc(c)}">${esc(c)}</button>`).join('');
+}
+
+function sortedResults(terms) {
+  const found = search(terms);
+  const avail = r => !r.p.out.includes(state.branch);
+  const cmp = {
+    best: (a, b) => b.score - a.score || a.p.price - b.p.price,
+    low:  (a, b) => a.p.price - b.p.price,
+    high: (a, b) => b.p.price - a.p.price
+  }[state.sort];
+  return [...found.filter(avail).sort(cmp), ...found.filter(r => !avail(r)).sort(cmp)];
+}
+
+function itemHtml(p) {
+  const out = p.out.includes(state.branch);
+  const q = state.cart[p.id] ? state.cart[p.id].qty : 0;
+  let action;
+  if (out) action = '<span class="note">غير متوفر في هذا الفرع</span>';
+  else if (q) action = `<div class="stepper"><button data-act="dec" data-k="${p.id}">−</button><b>${q}</b><button data-act="inc" data-k="${p.id}">+</button></div>`;
+  else action = `<button class="add" data-act="inc" data-k="${p.id}">أضف</button>`;
+  return `<div class="item ${out ? 'out' : ''}">
+    <div><div class="nm">${esc(p.name)}</div><div class="sz">${esc(p.size)}</div></div>
+    <div style="text-align:end"><div class="price">${money(p.price)}</div>${action}</div></div>`;
+}
+
+function renderResults() {
+  const box = $('results');
+  const bar = $('sortbar');
+  if (!state.groups.length) {
+    bar.hidden = true;
+    box.innerHTML = '<p class="empty">اكتبي قائمتك فوق أو اختاري قسم من الأقسام</p>';
+    return;
+  }
+  bar.hidden = false;
+  bar.innerHTML = [['best','الأنسب'],['low','الأقل سعراً'],['high','الأعلى سعراً']]
+    .map(([k, t]) => `<button data-act="sort" data-v="${k}" class="${state.sort === k ? 'on' : ''}">${t}</button>`).join('');
+
+  box.innerHTML = state.groups.map(g => {
+    const res = sortedResults(g.terms);
+    if (!res.length) {
+      const key = 'c:' + g.label;
+      const inCart = state.cart[key];
+      return `<div class="group"><h2>${esc(g.label)}</h2><div class="nores">ما لقينا «${esc(g.label)}» في هذا الفرع.
+        ${inCart ? '<br>تمت إضافته لطلبك كطلب خاص ✓' : `<br><button class="btn" data-act="custom" data-v="${esc(g.label)}">أضيفيه لطلبي كطلب خاص</button>`}</div></div>`;
+    }
+    return `<div class="group"><h2>${esc(g.label)} <small>(${res.length})</small></h2>${res.map(r => itemHtml(r.p)).join('')}</div>`;
+  }).join('');
+}
+
+function cartTotals() {
+  const items = Object.entries(state.cart);
+  const count = items.reduce((s, [, i]) => s + i.qty, 0);
+  const total = items.reduce((s, [, i]) => s + (i.price || 0) * i.qty, 0);
+  return { items, count, total };
+}
+
+function renderCart() {
+  const { items, count, total } = cartTotals();
+  $('bar').classList.toggle('show', count > 0);
+  $('barCount').textContent = `عرض السلة (${count})`;
+  $('barTotal').textContent = money(total);
+  $('cartTotal').textContent = money(total);
+  $('cartItems').innerHTML = items.length ? items.map(([k, i]) => `
+    <div class="item"><div><div class="nm">${esc(i.name)}</div><div class="sz">${i.custom ? 'طلب خاص' : esc(i.size)}</div></div>
+    <div style="text-align:end">${i.custom ? '' : `<div class="price">${money(i.price * i.qty)}</div>`}
+    <div class="stepper"><button data-act="dec" data-k="${esc(k)}">−</button><b>${i.qty}</b><button data-act="inc" data-k="${esc(k)}">+</button></div></div></div>`).join('')
+    : '<p class="empty">السلة فاضية</p>';
+}
+
+function renderAll() { renderBranches(); renderResults(); renderCart(); }
+
+/* ============ ACTIONS ============ */
+function doSearch(text) {
+  state.groups = parseList(text);
+  renderResults();
+}
+
+function changeQty(key, delta) {
+  const k = String(key);
+  if (!state.cart[k]) {
+    const p = PRODUCTS[Number(k)];
+    if (!p || delta < 0 || p.out.includes(state.branch)) return;
+    state.cart[k] = { name: p.name, size: p.size, price: p.price, qty: 0 };
+  }
+  state.cart[k].qty += delta;
+  if (state.cart[k].qty <= 0) delete state.cart[k];
+  renderResults(); renderCart();
+}
+
+function buildMessage() {
+  const { items, total } = cartTotals();
+  const b = branchObj();
+  const lines = items.map(([, i], n) =>
+    i.custom ? `${n + 1}. ${i.name} (طلب خاص) × ${i.qty}`
+             : `${n + 1}. ${i.name} ${i.size} × ${i.qty} = ${money(i.price * i.qty)}`);
+  const sub = document.querySelector('input[name=sub]:checked').value;
+  return [
+    `طلب جديد - فرع ${b.name}`,
+    `الاسم: ${$('cName').value.trim()}`,
+    `العنوان: ${$('cAddr').value.trim()}`,
+    '',
+    'الطلبات:',
+    ...lines,
+    '',
+    `الإجمالي التقريبي: ${money(total)}`,
+    `إذا ما توفر منتج: ${sub}`
+  ].join('\n');
+}
+
+function sendOrder() {
+  const name = $('cName'), addr = $('cAddr');
+  let ok = true;
+  [name, addr].forEach(el => { const bad = !el.value.trim(); el.classList.toggle('err', bad); if (bad && ok) { el.focus(); ok = false; } });
+  if (!ok || !cartTotals().count) return;
+  store('name', name.value.trim()); store('addr', addr.value.trim());
+  const url = `https://wa.me/${branchObj().phone}?text=${encodeURIComponent(buildMessage())}`;
+  window.open(url, '_blank');
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  const act = t.dataset.act;
+  if (act === 'search') doSearch($('list').value);
+  else if (act === 'clear') { $('list').value = ''; state.groups = []; renderResults(); }
+  else if (act === 'chip') { $('list').value = t.dataset.v; doSearch(t.dataset.v); }
+  else if (act === 'sort') { state.sort = t.dataset.v; renderResults(); }
+  else if (act === 'branch') {
+    state.branch = t.dataset.id;
+    // remove items that are not available in the new branch
+    Object.keys(state.cart).forEach(k => { const p = PRODUCTS[Number(k)]; if (p && p.out.includes(state.branch)) delete state.cart[k]; });
+    renderAll();
+  }
+  else if (act === 'inc') changeQty(t.dataset.k, 1);
+  else if (act === 'dec') changeQty(t.dataset.k, -1);
+  else if (act === 'custom') { state.cart['c:' + t.dataset.v] = { name: t.dataset.v, price: 0, qty: 1, custom: true }; renderResults(); renderCart(); }
+  else if (act === 'openCart') { renderCart(); $('overlay').classList.add('open'); }
+  else if (act === 'closeCart') $('overlay').classList.remove('open');
+  else if (act === 'send') sendOrder();
+});
+$('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') $('overlay').classList.remove('open'); });
+$('list').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doSearch($('list').value); } });
+
+/* ============ START ============ */
+$('storeName').textContent = CONFIG.storeName;
+document.title = CONFIG.storeName + ' - اطلب مقاضيك';
+$('cName').value = store('name'); $('cAddr').value = store('addr');
+renderChips(); renderAll();
+</script>
+</body>
+</html>
