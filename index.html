@@ -3,102 +3,156 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f7a4d">
 <title>اطلب مقاضيك</title>
 <style>
 :root{
-  --green:#1f7a4d; --green-d:#15603b; --green-l:#e6f3ec;
-  --bg:#f6f7f5; --card:#fff; --ink:#1c2420; --muted:#6b7670;
-  --line:#e3e7e4; --warn:#b4481d; --warn-l:#fbeee8;
+  --brand:#1f7a4d;
+  --brand-d:color-mix(in srgb,var(--brand) 78%,black);
+  --brand-l:color-mix(in srgb,var(--brand) 11%,white);
+  --bg:#f5f6f3; --card:#fff; --ink:#1b231f; --muted:#68736d; --line:#e4e8e5;
+  --warn:#b4481d; --warn-l:#fbeee8; --shadow:0 2px 10px rgba(20,40,30,.07);
+  --tile-s:62%; --tile-l:92%;
 }
-*{box-sizing:border-box}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#101512; --card:#19211c; --ink:#e9efeb; --muted:#9aa7a0; --line:#27322b;
+    --brand-l:color-mix(in srgb,var(--brand) 24%,#101512);
+    --brand-d:color-mix(in srgb,var(--brand) 55%,white);
+    --warn-l:#33201a; --warn:#f0a07f; --shadow:none;
+    --tile-s:28%; --tile-l:22%;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
-.wrap{max-width:640px;margin:0 auto;padding:16px 16px 120px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-header h1{font-size:1.25rem;margin:0}
-.demo-tag{font-size:.72rem;background:var(--warn-l);color:var(--warn);padding:2px 10px;border-radius:99px;white-space:nowrap}
-.branches{display:flex;gap:8px;margin-bottom:14px}
-.branches button{flex:1;padding:10px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;font:inherit;cursor:pointer}
-.branches button.on{border-color:var(--green);background:var(--green-l);color:var(--green-d);font-weight:700}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
-.box label{display:block;font-weight:700;margin-bottom:6px}
-textarea,input[type=text]{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-textarea{min-height:76px;resize:vertical}
-textarea:focus,input:focus{outline:none;border-color:var(--green)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 130px}
+
+/* hero */
+.hero{background:linear-gradient(150deg,var(--brand),color-mix(in srgb,var(--brand) 70%,black));color:#fff;margin:0 -16px 16px;padding:20px 16px 18px;border-radius:0 0 26px 26px}
+.hero-top{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:1.6rem;flex:none}
+.hero h1{font-size:1.2rem;margin:0;line-height:1.3}
+.hero p{margin:0;font-size:.85rem;opacity:.85}
+.demo-tag{margin-inline-start:auto;font-size:.7rem;background:rgba(255,255,255,.2);padding:2px 10px;border-radius:99px;white-space:nowrap}
+.branches{display:flex;gap:6px;margin-top:16px;background:rgba(0,0,0,.16);padding:4px;border-radius:14px}
+.branches button{flex:1;padding:8px;border:0;border-radius:11px;background:transparent;color:#fff;cursor:pointer;font-weight:600;transition:.15s}
+.branches button.on{background:#fff;color:var(--brand-d)}
+
+/* cards */
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.box>label,.lbl{display:block;font-weight:700;margin-bottom:6px}
+textarea,input[type=text],select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+textarea{min-height:78px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--brand)}
 .err{border-color:var(--warn)!important}
-.btn{display:inline-block;border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--green);color:#fff}
-.btn:hover{background:var(--green-d)}
-.btn.ghost{background:transparent;color:var(--green-d);border:1.5px solid var(--green)}
-.btn.ghost:hover{background:var(--green-l)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:13px;padding:11px 20px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--brand-d);border:1.5px solid var(--brand)}
 .btn.block{width:100%}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{padding:5px 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font:inherit;font-size:.88rem;cursor:pointer}
-.chip:hover{border-color:var(--green);color:var(--green-d)}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
-.sortbar{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
-.sortbar button{padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;font:inherit;font-size:.85rem;cursor:pointer}
-.sortbar button.on{background:var(--green);border-color:var(--green);color:#fff}
+.chips{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:.9rem}
+.chip:hover{border-color:var(--brand)}
+
+/* reorder */
+.again{display:flex;align-items:center;gap:12px;background:var(--brand-l);border:1px dashed var(--brand);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.again b{display:block}
+.again small{color:var(--muted)}
+.again .btn{margin-inline-start:auto;padding:8px 14px;white-space:nowrap}
+
+/* results */
+.sortbar{display:flex;gap:6px;margin:4px 0 6px;flex-wrap:wrap}
+.sortbar button{padding:5px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:.85rem}
+.sortbar button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .group h2{font-size:1.02rem;margin:18px 0 8px}
 .group h2 small{color:var(--muted);font-weight:400}
-.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.item.out{opacity:.55}
-.item .nm{font-weight:600}
-.item .sz{color:var(--muted);font-size:.85rem}
-.price{font-weight:700;color:var(--green-d);white-space:nowrap}
-.stepper{display:flex;align-items:center;gap:6px}
-.stepper button{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--green);background:#fff;color:var(--green-d);font-size:1.15rem;line-height:1;cursor:pointer}
-.stepper b{min-width:22px;text-align:center}
-.add{padding:7px 14px;border-radius:10px;border:1.5px solid var(--green);background:#fff;color:var(--green-d);font:inherit;font-weight:700;cursor:pointer}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.item.out .tile,.item.out .info{opacity:.5}
+.tile{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:1.9rem;flex:none;background:hsl(var(--h,150) var(--tile-s) var(--tile-l))}
+.info{flex:1;min-width:0}
+.nm{font-weight:700}
+.sz{color:var(--muted);font-size:.84rem}
+.price{font-weight:800;color:var(--brand-d);white-space:nowrap}
+.act{text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button{width:34px;height:34px;border-radius:11px;border:1.5px solid var(--brand);background:var(--card);color:var(--brand-d);font-size:1.15rem;line-height:1;cursor:pointer}
+.stepper b{min-width:24px;text-align:center}
+.add{padding:7px 16px;border-radius:11px;border:0;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
+.note{color:var(--muted);font-size:.8rem}
 .nores{background:var(--warn-l);border-radius:14px;padding:12px;color:var(--warn)}
 .nores .btn{margin-top:8px;padding:7px 14px}
-.empty{text-align:center;color:var(--muted);padding:20px 0}
-.bar{position:fixed;inset-inline:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);display:none}
+.empty{text-align:center;color:var(--muted);padding:26px 0}
+.empty .big{font-size:2.4rem;display:block}
+
+/* bottom bar */
+.bar{position:fixed;inset-inline:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);display:none;z-index:5}
 .bar.show{display:block}
-.bar .btn{max-width:608px;margin:0 auto;display:flex;justify-content:space-between}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:10}
+.bar .btn{max-width:608px;margin:0 auto;display:flex;width:100%;justify-content:space-between;padding:13px 18px}
+.bar .btn.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.04)}}
+
+/* cart sheet */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:10}
 .overlay.open{display:block}
-.sheet{position:absolute;inset-inline:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px;max-width:640px;margin:0 auto}
-.sheet h3{margin:0 0 10px}
-.radios label{display:block;font-weight:400;margin:2px 0}
-.total{display:flex;justify-content:space-between;font-weight:700;font-size:1.05rem;margin:10px 0 4px}
-.note{color:var(--muted);font-size:.8rem}
+.sheet{position:absolute;inset-inline:0;bottom:0;max-height:94vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:16px;max-width:640px;margin:0 auto;animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{margin:0}
+.citem{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px}
+.citem .top{display:flex;gap:12px;align-items:center}
+.fb{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.seg{display:flex;gap:6px;margin:6px 0}
+.seg button{flex:1;padding:8px 6px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:.88rem}
+.seg button.on{border-color:var(--brand);background:var(--brand-l);color:var(--brand-d);font-weight:700}
+.alts{display:grid;gap:8px;margin-top:6px}
+.alts small{display:block;color:var(--muted);margin-bottom:2px}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:1.08rem;margin:12px 0 2px}
+.toast{position:fixed;inset-inline:16px;bottom:90px;max-width:560px;margin:0 auto;background:#222;color:#fff;padding:11px 16px;border-radius:14px;z-index:20;opacity:0;pointer-events:none;transition:.25s;transform:translateY(10px);text-align:center;font-size:.92rem}
+.toast.show{opacity:1;transform:none}
 footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:24px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1 id="storeName"></h1>
-    <span class="demo-tag">نسخة تجريبية - الأسعار وهمية</span>
-  </header>
+  <div class="hero">
+    <div class="hero-top">
+      <div class="logo" id="logo">🛒</div>
+      <div><h1 id="storeName"></h1><p>اطلب مقاضيك وتوصلك لين البيت</p></div>
+      <span class="demo-tag">نسخة تجريبية</span>
+    </div>
+    <div class="branches" id="branches"></div>
+  </div>
 
-  <div class="branches" id="branches"></div>
+  <div id="again"></div>
 
   <div class="box">
-    <label for="list">وش تبين تطلبين؟ اكتبي قائمتك</label>
+    <label for="list">وش تبي تطلب؟ اكتب قائمتك</label>
     <textarea id="list" placeholder="مثال: لبنة قشطة تفاح عصير"></textarea>
     <div class="row" style="margin-top:10px">
-      <button class="btn" data-act="search">ابحثي</button>
+      <button class="btn" data-act="search">🔍 ابحث</button>
       <button class="btn ghost" data-act="clear">مسح</button>
     </div>
     <div class="chips" id="chips"></div>
   </div>
 
   <div id="sortbar" class="sortbar" hidden></div>
-  <div id="results"><p class="empty">اكتبي قائمتك فوق أو اختاري قسم من الأقسام</p></div>
+  <div id="results"></div>
 
   <footer>هذا النموذج تجريبي لعرض الفكرة. الأسعار والمنتجات غير حقيقية.</footer>
 </div>
 
 <div class="bar" id="bar">
-  <button class="btn" data-act="openCart"><span id="barCount"></span><span id="barTotal"></span></button>
+  <button class="btn" id="barBtn" data-act="openCart"><span id="barCount"></span><span id="barTotal"></span></button>
 </div>
 
 <div class="overlay" id="overlay">
   <div class="sheet">
-    <div class="row"><h3>سلتك</h3><button class="btn ghost" data-act="closeCart" style="padding:5px 12px">إغلاق</button></div>
+    <div class="row" style="margin-bottom:12px"><h3>🧺 سلتك</h3><button class="btn ghost" data-act="closeCart" style="padding:5px 14px">إغلاق</button></div>
     <div id="cartItems"></div>
     <div class="total"><span>الإجمالي التقريبي</span><span id="cartTotal"></span></div>
-    <p class="note">السعر النهائي يتأكد منه الفرع عند تجهيز الطلب.</p>
+    <p class="note">السعر النهائي يتأكد منه الفرع عند تجهيز الطلب، والدفع عند الاستلام.</p>
 
     <div class="box">
       <label for="cName">الاسم</label>
@@ -107,21 +161,17 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:24px}
       <input type="text" id="cAddr" autocomplete="street-address" placeholder="الحي، الشارع، رقم المبنى">
     </div>
 
-    <div class="box radios">
-      <label>إذا ما توفر منتج:</label>
-      <label><input type="radio" name="sub" value="استبدلوه بما يناسب" checked> استبدلوه بما يناسب</label>
-      <label><input type="radio" name="sub" value="احذفوه من الطلب"> احذفوه من الطلب</label>
-      <label><input type="radio" name="sub" value="اتصلوا بي"> اتصلوا بي</label>
-    </div>
-
     <button class="btn block" data-act="send">أرسل الطلب عبر واتساب</button>
   </div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* ============ CONFIG: change these for each store ============ */
 const CONFIG = {
   storeName: 'سوبرماركت تجريبي',
+  logo: '🛒',            // an emoji, or the store's logo letters
+  brandColor: '#1f7a4d', // the store's main color
   currency: 'ريال',
   branches: [
     { id: 'shifa', name: 'الشفا', phone: '966500000000' }, // phone: country code + number, no + or 0
@@ -225,12 +275,32 @@ const RAW = [
   P('أكياس نفايات','30 حبة',7,'تنظيف ومنظفات',['زبالة'])
 ];
 
-const CHIPS = ['ألبان','خضار','فواكه','مشروبات','مخبوزات','معلبات','أرز','لحوم','تنظيف'];
+// Section buttons: [icon, word that the search understands]
+const CHIPS = [['🥛','ألبان'],['🥬','خضار'],['🍎','فواكه'],['🧃','مشروبات'],['🍞','مخبوزات'],['🥫','معلبات'],['🍚','أرز'],['🍗','لحوم'],['🧼','تنظيف']];
+
+// Product pictures: emoji for the demo (the real store would give photos; see imgFor)
+const CAT_ICON = {'ألبان وبيض':'🥛','خضار':'🥬','فواكه':'🍎','مشروبات':'🧃','مخبوزات':'🍞','معلبات':'🥫','أرز وحبوب':'🍚','لحوم ودواجن':'🍗','تنظيف ومنظفات':'🧼'};
+const CAT_HUE  = {'ألبان وبيض':205,'خضار':125,'فواكه':20,'مشروبات':35,'مخبوزات':40,'معلبات':8,'أرز وحبوب':48,'لحوم ودواجن':350,'تنظيف ومنظفات':190};
+const ICONS = [
+  [/معجون/,'🥫'],[/لبنة/,'🥣'],[/قشطة|كريمة/,'🍶'],[/حليب|لبن|زبادي/,'🥛'],[/جبنة/,'🧀'],[/زبدة/,'🧈'],[/بيض/,'🥚'],
+  [/عصير/,'🧃'],[/مياه/,'💧'],[/غازي/,'🥤'],[/شاي/,'🍵'],[/قهوة/,'☕'],
+  [/طماطم/,'🍅'],[/خيار|كوسا/,'🥒'],[/بصل/,'🧅'],[/بطاطس/,'🥔'],[/جزر/,'🥕'],[/خس/,'🥬'],[/فلفل/,'🫑'],[/ليمون/,'🍋'],
+  [/ثوم/,'🧄'],[/باذنجان/,'🍆'],[/بقدونس|نعناع/,'🌿'],
+  [/تفاح/,'🍎'],[/موز/,'🍌'],[/برتقال/,'🍊'],[/عنب/,'🍇'],[/فراولة|مربى/,'🍓'],[/بطيخ/,'🍉'],[/تمر/,'🌴'],[/رمان/,'🍒'],[/مانجو/,'🥭'],
+  [/خبز|صمون/,'🍞'],[/كرواسون/,'🥐'],[/دقيق|عدس|شوفان/,'🌾'],
+  [/تونة/,'🐟'],[/فول|حمص|ذرة/,'🥫'],[/عسل/,'🍯'],[/زيت/,'🫒'],
+  [/أرز/,'🍚'],[/مكرونة|شعيرية/,'🍝'],[/سكر|ملح/,'🧂'],
+  [/دجاج/,'🍗'],[/لحم/,'🥩'],
+  [/غسيل صحون/,'🧴'],[/مسحوق/,'🧼'],[/معطر/,'🌸'],[/مناديل/,'🧻'],[/أكياس/,'🗑️']
+];
+const iconFor = p => (ICONS.find(([re]) => re.test(p.name)) || [0, CAT_ICON[p.cat] || '🛒'])[1];
+// To use real photos later, add an `img` field to a product and this tile will show it
+const tileHtml = p => `<div class="tile" style="--h:${CAT_HUE[p.cat] || 150}">${p.img ? `<img src="${esc(p.img)}" alt="" width="56" height="56" style="border-radius:14px;object-fit:cover">` : iconFor(p)}</div>`;
 
 /* ============ SMART SEARCH (pure logic, no DOM) ============ */
 // Make Arabic text comparable: remove diacritics, unify letter shapes
 const norm = s => String(s).toLowerCase()
-  .replace(/[\u064B-\u0652\u0640]/g, '')
+  .replace(/[ً-ْـ]/g, '')
   .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
   .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
 const stripAl = w => (w.length > 3 && w.startsWith('ال')) ? w.slice(2) : w;
@@ -313,42 +383,66 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => (Math.round(n * 100) / 100).toString().replace(/\.0+$/, '') + ' ' + CONFIG.currency;
 const branchObj = () => CONFIG.branches.find(b => b.id === state.branch);
+const inStock = p => !p.out.includes(state.branch);
+const label = p => `${p.name} ${p.size}`;
 
+// Safe browser memory (can be blocked in private mode, so everything is wrapped)
 function store(key, val) {
   try { if (val === undefined) return localStorage.getItem(key) || ''; localStorage.setItem(key, val); } catch (e) { return ''; }
 }
+const loadLast = () => { try { const v = JSON.parse(store('last') || 'null'); return Array.isArray(v) && v.length ? v : null; } catch (e) { return null; } };
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
 
 /* ============ RENDER ============ */
+function renderHero() {
+  $('storeName').textContent = CONFIG.storeName;
+  $('logo').textContent = CONFIG.logo;
+  document.documentElement.style.setProperty('--brand', CONFIG.brandColor);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = CONFIG.brandColor;
+  document.title = CONFIG.storeName + ' - اطلب مقاضيك';
+}
+
 function renderBranches() {
   $('branches').innerHTML = CONFIG.branches.map(b =>
     `<button data-act="branch" data-id="${esc(b.id)}" class="${b.id === state.branch ? 'on' : ''}">فرع ${esc(b.name)}</button>`).join('');
 }
 
 function renderChips() {
-  $('chips').innerHTML = CHIPS.map(c => `<button class="chip" data-act="chip" data-v="${esc(c)}">${esc(c)}</button>`).join('');
+  $('chips').innerHTML = CHIPS.map(([ic, w]) => `<button class="chip" data-act="chip" data-v="${esc(w)}"><span>${ic}</span>${esc(w)}</button>`).join('');
+}
+
+function renderAgain() {
+  const last = loadLast();
+  $('again').innerHTML = last ? `<div class="again"><span style="font-size:1.6rem">🔁</span>
+    <div><b>طلبك السابق</b><small>${last.length} منتجات: ${esc(last.slice(0, 2).map(i => i.n).join('، '))}${last.length > 2 ? '...' : ''}</small></div>
+    <button class="btn" data-act="again">اطلبه مرة ثانية</button></div>` : '';
 }
 
 function sortedResults(terms) {
   const found = search(terms);
-  const avail = r => !r.p.out.includes(state.branch);
   const cmp = {
     best: (a, b) => b.score - a.score || a.p.price - b.p.price,
     low:  (a, b) => a.p.price - b.p.price,
     high: (a, b) => b.p.price - a.p.price
   }[state.sort];
-  return [...found.filter(avail).sort(cmp), ...found.filter(r => !avail(r)).sort(cmp)];
+  return [...found.filter(r => inStock(r.p)).sort(cmp), ...found.filter(r => !inStock(r.p)).sort(cmp)];
 }
 
 function itemHtml(p) {
-  const out = p.out.includes(state.branch);
+  const out = !inStock(p);
   const q = state.cart[p.id] ? state.cart[p.id].qty : 0;
   let action;
   if (out) action = '<span class="note">غير متوفر في هذا الفرع</span>';
-  else if (q) action = `<div class="stepper"><button data-act="dec" data-k="${p.id}">−</button><b>${q}</b><button data-act="inc" data-k="${p.id}">+</button></div>`;
+  else if (q) action = `<div class="stepper"><button data-act="dec" data-k="${p.id}" aria-label="نقص">−</button><b>${q}</b><button data-act="inc" data-k="${p.id}" aria-label="زد">+</button></div>`;
   else action = `<button class="add" data-act="inc" data-k="${p.id}">أضف</button>`;
-  return `<div class="item ${out ? 'out' : ''}">
-    <div><div class="nm">${esc(p.name)}</div><div class="sz">${esc(p.size)}</div></div>
-    <div style="text-align:end"><div class="price">${money(p.price)}</div>${action}</div></div>`;
+  return `<div class="item ${out ? 'out' : ''}">${tileHtml(p)}
+    <div class="info"><div class="nm">${esc(p.name)}</div><div class="sz">${esc(p.size)}</div></div>
+    <div class="act"><div class="price">${money(p.price)}</div>${action}</div></div>`;
 }
 
 function renderResults() {
@@ -356,25 +450,31 @@ function renderResults() {
   const bar = $('sortbar');
   if (!state.groups.length) {
     bar.hidden = true;
-    box.innerHTML = '<p class="empty">اكتبي قائمتك فوق أو اختاري قسم من الأقسام</p>';
+    box.innerHTML = '<p class="empty"><span class="big">🛍️</span>اكتب قائمتك فوق أو اختر قسم من الأقسام</p>';
     return;
   }
   bar.hidden = false;
   bar.innerHTML = [['best','الأنسب'],['low','الأقل سعراً'],['high','الأعلى سعراً']]
     .map(([k, t]) => `<button data-act="sort" data-v="${k}" class="${state.sort === k ? 'on' : ''}">${t}</button>`).join('');
 
+  const shown = new Set(); // a product appears only once, in the first group that matches it
   box.innerHTML = state.groups.map(g => {
-    const res = sortedResults(g.terms);
+    const all = sortedResults(g.terms);
+    const res = all.filter(r => !shown.has(r.p.id));
+    res.forEach(r => shown.add(r.p.id));
+    if (all.length && !res.length) {
+      return `<div class="group"><h2>${esc(g.label)}</h2><p class="note">نتائج «${esc(g.label)}» ظاهرة فوق.</p></div>`;
+    }
     if (!res.length) {
-      const key = 'c:' + g.label;
-      const inCart = state.cart[key];
+      const inCart = state.cart['c:' + g.label];
       return `<div class="group"><h2>${esc(g.label)}</h2><div class="nores">ما لقينا «${esc(g.label)}» في هذا الفرع.
-        ${inCart ? '<br>تمت إضافته لطلبك كطلب خاص ✓' : `<br><button class="btn" data-act="custom" data-v="${esc(g.label)}">أضيفيه لطلبي كطلب خاص</button>`}</div></div>`;
+        ${inCart ? '<br>تمت إضافته لطلبك كطلب خاص ✓' : `<br><button class="btn" data-act="custom" data-v="${esc(g.label)}">أضفه لطلبي كطلب خاص</button>`}</div></div>`;
     }
     return `<div class="group"><h2>${esc(g.label)} <small>(${res.length})</small></h2>${res.map(r => itemHtml(r.p)).join('')}</div>`;
   }).join('');
 }
 
+/* ----- cart ----- */
 function cartTotals() {
   const items = Object.entries(state.cart);
   const count = items.reduce((s, [, i]) => s + i.qty, 0);
@@ -382,46 +482,84 @@ function cartTotals() {
   return { items, count, total };
 }
 
-function renderCart() {
+// Possible replacements for a product: same section, in stock here, most similar first
+function altsFor(id) {
+  const p = PRODUCTS[id], base = new Set(p.nameWords);
+  return PRODUCTS.filter(q => q.id !== id && q.cat === p.cat && inStock(q))
+    .map(q => ({ q, s: q.nameWords.filter(w => base.has(w)).length * 100 - Math.abs(q.price - p.price) }))
+    .sort((a, b) => b.s - a.s).slice(0, 10).map(x => x.q);
+}
+
+function altSelect(k, n, i) {
+  const other = n === 1 ? i.alt2 : i.alt1;
+  const cur = i['alt' + n];
+  const opts = altsFor(i.id).filter(q => q.id !== other)
+    .map(q => `<option value="${q.id}" ${q.id === cur ? 'selected' : ''}>${esc(label(q))} - ${money(q.price)}</option>`).join('');
+  return `<div><small>${n === 1 ? 'البديل الأول' : 'إذا ما توفر الأول، البديل الثاني (اختياري)'}</small>
+    <select data-act="alt" data-k="${esc(k)}" data-n="${n}"><option value="">${n === 1 ? 'اختر بديل...' : 'بدون بديل ثاني'}</option>${opts}</select></div>`;
+}
+
+function cartItemHtml([k, i]) {
+  const del = i.mode !== 'sub';
+  const alts = (!del && !i.custom) ? `<div class="alts">${altSelect(k, 1, i)}${i.alt1 != null ? altSelect(k, 2, i) : ''}</div>` : '';
+  const hint = (!del && i.custom) ? '<p class="note">يستبدلونه بما يناسب</p>' : (!del && i.alt1 == null ? '<p class="note">إذا ما اخترت بديل، يستبدلونه بما يناسب</p>' : '');
+  return `<div class="citem">
+    <div class="top">${i.custom ? '<div class="tile" style="--h:35">📝</div>' : tileHtml(PRODUCTS[i.id])}
+      <div class="info"><div class="nm">${esc(i.name)}</div><div class="sz">${i.custom ? 'طلب خاص' : esc(i.size)}</div></div>
+      <div class="act">${i.custom ? '' : `<div class="price">${money(i.price * i.qty)}</div>`}
+      <div class="stepper"><button data-act="dec" data-k="${esc(k)}" aria-label="نقص">−</button><b>${i.qty}</b><button data-act="inc" data-k="${esc(k)}" aria-label="زد">+</button></div></div></div>
+    <div class="fb"><span class="lbl" style="margin:0">إذا ما توفر هذا المنتج:</span>
+      <div class="seg"><button class="${del ? 'on' : ''}" data-act="mode" data-k="${esc(k)}" data-v="del">🚫 لا تجيبه</button>
+      <button class="${del ? '' : 'on'}" data-act="mode" data-k="${esc(k)}" data-v="sub">🔄 استبدله</button></div>
+      ${alts}${hint}</div></div>`;
+}
+
+function renderCart(pop) {
   const { items, count, total } = cartTotals();
   $('bar').classList.toggle('show', count > 0);
-  $('barCount').textContent = `عرض السلة (${count})`;
+  $('barCount').textContent = `🧺 عرض السلة (${count})`;
   $('barTotal').textContent = money(total);
   $('cartTotal').textContent = money(total);
-  $('cartItems').innerHTML = items.length ? items.map(([k, i]) => `
-    <div class="item"><div><div class="nm">${esc(i.name)}</div><div class="sz">${i.custom ? 'طلب خاص' : esc(i.size)}</div></div>
-    <div style="text-align:end">${i.custom ? '' : `<div class="price">${money(i.price * i.qty)}</div>`}
-    <div class="stepper"><button data-act="dec" data-k="${esc(k)}">−</button><b>${i.qty}</b><button data-act="inc" data-k="${esc(k)}">+</button></div></div></div>`).join('')
-    : '<p class="empty">السلة فاضية</p>';
+  $('cartItems').innerHTML = items.length ? items.map(cartItemHtml).join('') : '<p class="empty"><span class="big">🧺</span>السلة فاضية</p>';
+  if (pop) { const b = $('barBtn'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
 }
 
 function renderAll() { renderBranches(); renderResults(); renderCart(); }
 
 /* ============ ACTIONS ============ */
-function doSearch(text) {
-  state.groups = parseList(text);
-  renderResults();
-}
+function doSearch(text) { state.groups = parseList(text); renderResults(); }
+
+function newItem(p) { return { id: p.id, name: p.name, size: p.size, price: p.price, qty: 0, mode: 'del', alt1: null, alt2: null }; }
 
 function changeQty(key, delta) {
   const k = String(key);
   if (!state.cart[k]) {
     const p = PRODUCTS[Number(k)];
-    if (!p || delta < 0 || p.out.includes(state.branch)) return;
-    state.cart[k] = { name: p.name, size: p.size, price: p.price, qty: 0 };
+    if (!p || delta < 0 || !inStock(p)) return;
+    state.cart[k] = newItem(p);
   }
   state.cart[k].qty += delta;
   if (state.cart[k].qty <= 0) delete state.cart[k];
-  renderResults(); renderCart();
+  renderResults(); renderCart(delta > 0);
+}
+
+// What the branch should do if this product is missing
+function fallbackText(i) {
+  if (i.mode !== 'sub') return 'لا تجيبونه واحذفوه من الطلب';
+  const a1 = i.alt1 != null ? PRODUCTS[i.alt1] : null, a2 = i.alt2 != null ? PRODUCTS[i.alt2] : null;
+  if (!a1 && !a2) return 'استبدلوه بما يناسب';
+  let t = `استبدلوه بـ ${label(a1 || a2)}`;
+  if (a1 && a2) t += `، وإذا ما توفر استبدلوه بـ ${label(a2)}`;
+  return t + '، وإذا ما توفر أي بديل احذفوه';
 }
 
 function buildMessage() {
   const { items, total } = cartTotals();
   const b = branchObj();
-  const lines = items.map(([, i], n) =>
-    i.custom ? `${n + 1}. ${i.name} (طلب خاص) × ${i.qty}`
-             : `${n + 1}. ${i.name} ${i.size} × ${i.qty} = ${money(i.price * i.qty)}`);
-  const sub = document.querySelector('input[name=sub]:checked').value;
+  const lines = items.flatMap(([, i], n) => [
+    i.custom ? `${n + 1}. ${i.name} (طلب خاص) × ${i.qty}` : `${n + 1}. ${label(i)} × ${i.qty} = ${money(i.price * i.qty)}`,
+    `   ↳ إذا ما توفر: ${fallbackText(i)}`
+  ]);
   return [
     `طلب جديد - فرع ${b.name}`,
     `الاسم: ${$('cName').value.trim()}`,
@@ -430,9 +568,15 @@ function buildMessage() {
     'الطلبات:',
     ...lines,
     '',
-    `الإجمالي التقريبي: ${money(total)}`,
-    `إذا ما توفر منتج: ${sub}`
+    `الإجمالي التقريبي: ${money(total)}`
   ].join('\n');
+}
+
+function saveLast() {
+  const ref = id => id == null ? null : { n: PRODUCTS[id].name, s: PRODUCTS[id].size };
+  const last = cartTotals().items.filter(([, i]) => !i.custom)
+    .map(([, i]) => ({ n: i.name, s: i.size, q: i.qty, m: i.mode, a1: ref(i.alt1), a2: ref(i.alt2) }));
+  if (last.length) store('last', JSON.stringify(last));
 }
 
 function sendOrder() {
@@ -442,12 +586,34 @@ function sendOrder() {
   if (!ok || !cartTotals().count) return;
   store('name', name.value.trim()); store('addr', addr.value.trim());
   const url = `https://wa.me/${branchObj().phone}?text=${encodeURIComponent(buildMessage())}`;
+  saveLast(); renderAgain();
   window.open(url, '_blank');
+  toast('تم فتح واتساب، اضغط إرسال لتأكيد طلبك');
+}
+
+// Put the last order back in the cart (only what is still available in this branch)
+function orderAgain() {
+  const last = loadLast(); if (!last) return;
+  const find = (n, s) => PRODUCTS.find(p => p.name === n && p.size === s);
+  let added = 0; const missing = [];
+  for (const s of last) {
+    const p = find(s.n, s.s);
+    if (!p || !inStock(p)) { missing.push(s.n); continue; }
+    const it = state.cart[p.id] || (state.cart[p.id] = newItem(p));
+    it.qty += s.q; it.mode = s.m === 'sub' ? 'sub' : 'del';
+    const a1 = s.a1 && find(s.a1.n, s.a1.s), a2 = s.a2 && find(s.a2.n, s.a2.s);
+    it.alt1 = a1 && inStock(a1) ? a1.id : null;
+    it.alt2 = it.alt1 != null && a2 && inStock(a2) && a2.id !== it.alt1 ? a2.id : null;
+    added++;
+  }
+  renderResults(); renderCart(true);
+  if (added) $('overlay').classList.add('open');
+  toast(missing.length ? `أضفنا ${added} منتجات. غير متوفر في هذا الفرع: ${missing.join('، ')}` : `أضفنا ${added} منتجات من طلبك السابق`);
 }
 
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
-  if (!t) return;
+  if (!t || t.tagName === 'SELECT') return;
   const act = t.dataset.act;
   if (act === 'search') doSearch($('list').value);
   else if (act === 'clear') { $('list').value = ''; state.groups = []; renderResults(); }
@@ -455,25 +621,39 @@ document.addEventListener('click', e => {
   else if (act === 'sort') { state.sort = t.dataset.v; renderResults(); }
   else if (act === 'branch') {
     state.branch = t.dataset.id;
-    // remove items that are not available in the new branch
-    Object.keys(state.cart).forEach(k => { const p = PRODUCTS[Number(k)]; if (p && p.out.includes(state.branch)) delete state.cart[k]; });
+    // drop items and replacements that are not available in the new branch
+    Object.entries(state.cart).forEach(([k, i]) => {
+      if (!i.custom && !inStock(PRODUCTS[i.id])) delete state.cart[k];
+      else if (!i.custom) { if (i.alt1 != null && !inStock(PRODUCTS[i.alt1])) i.alt1 = null; if (i.alt2 != null && !inStock(PRODUCTS[i.alt2])) i.alt2 = null; if (i.alt1 == null) i.alt2 = null; }
+    });
     renderAll();
   }
   else if (act === 'inc') changeQty(t.dataset.k, 1);
   else if (act === 'dec') changeQty(t.dataset.k, -1);
-  else if (act === 'custom') { state.cart['c:' + t.dataset.v] = { name: t.dataset.v, price: 0, qty: 1, custom: true }; renderResults(); renderCart(); }
+  else if (act === 'mode') { const i = state.cart[t.dataset.k]; if (i) { i.mode = t.dataset.v; renderCart(); } }
+  else if (act === 'custom') { state.cart['c:' + t.dataset.v] = { name: t.dataset.v, price: 0, qty: 1, custom: true, mode: 'sub' }; renderResults(); renderCart(true); }
+  else if (act === 'again') orderAgain();
   else if (act === 'openCart') { renderCart(); $('overlay').classList.add('open'); }
   else if (act === 'closeCart') $('overlay').classList.remove('open');
   else if (act === 'send') sendOrder();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.act === 'alt') {
+    const i = state.cart[t.dataset.k]; if (!i) return;
+    const v = t.value === '' ? null : Number(t.value);
+    if (t.dataset.n === '1') { i.alt1 = v; if (v == null) i.alt2 = null; else if (i.alt2 === v) i.alt2 = null; }
+    else i.alt2 = v;
+    renderCart();
+  }
 });
 $('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') $('overlay').classList.remove('open'); });
 $('list').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doSearch($('list').value); } });
 
 /* ============ START ============ */
-$('storeName').textContent = CONFIG.storeName;
-document.title = CONFIG.storeName + ' - اطلب مقاضيك';
+renderHero();
 $('cName').value = store('name'); $('cAddr').value = store('addr');
-renderChips(); renderAll();
+renderChips(); renderAgain(); renderAll();
 </script>
 </body>
 </html>
