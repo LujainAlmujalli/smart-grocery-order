@@ -132,7 +132,8 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--brand);b
 .sheet h3{margin:0}
 .citem{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:10px}
 .citem .top{display:flex;gap:12px;align-items:center}
-.fb{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.fb{margin-top:10px;padding-top:6px;border-top:1px dashed var(--line)}
+.fbh{display:flex;align-items:center;justify-content:space-between;min-height:40px}
 .seg{display:flex;gap:6px;margin:6px 0}
 .seg button{flex:1;min-height:44px;padding:0 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:.88rem;transition:background-color 180ms var(--ease-out),border-color 180ms var(--ease-out),transform 160ms var(--ease-out)}
 .seg button:active{transform:scale(.97)}
@@ -143,6 +144,32 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--brand);b
 .toast{position:fixed;inset-inline:16px;bottom:96px;max-width:560px;margin:0 auto;background:#222;color:#fff;padding:12px 16px;border-radius:14px;z-index:20;opacity:0;pointer-events:none;transition:opacity 220ms ease,transform 280ms var(--ease-out);transform:translateY(10px);text-align:center;font-size:.92rem}
 .toast.show{opacity:1;transform:none}
 footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:24px}
+
+/* offers */
+.offers:not(:empty){margin:0 0 14px}
+.oh{font-size:1.1rem;margin:0 2px 8px}
+.ocards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+.ocards::-webkit-scrollbar{display:none}
+.ocard{position:relative;flex:none;width:156px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px}
+.ocard .tile{width:100%;height:78px;font-size:2.4rem;margin-bottom:6px}
+.ocard .oact{margin-top:6px;display:flex;justify-content:flex-end}
+.badge{display:inline-block;background:#d92d20;color:#fff;font-size:.7rem;font-weight:800;line-height:1.5;border-radius:99px;padding:0 8px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
+.ocard .badge{position:absolute;top:16px;inset-inline-start:16px;margin:0;z-index:1}
+.was{color:var(--muted);text-decoration:line-through;font-weight:500;font-size:.82rem;margin-inline-start:4px}
+.save{color:var(--brand-d);font-weight:700;text-align:end;min-height:0}
+
+/* cart tools: select, delete, location */
+.ctools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;align-items:center}
+.ctools:empty{display:none}
+.tbtn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:.88rem;text-decoration:none;color:inherit;transition:transform 160ms var(--ease-out)}
+.tbtn:active{transform:scale(.96)}
+.tbtn.danger{border-color:var(--warn);color:var(--warn)}
+.tbtn:disabled{opacity:.45;cursor:default}
+.icon{width:40px;height:40px;border-radius:50%;border:0;background:transparent;cursor:pointer;font-size:1.1rem;flex:none}
+.chk{width:24px;height:24px;accent-color:var(--brand);flex:none}
+.locok{font-weight:700;color:var(--brand-d)}
+.toast.has-act{pointer-events:auto}
+.toast button{background:none;border:0;color:#9be0b8;font-weight:800;margin-inline-start:14px;padding:6px 4px;cursor:pointer}
 
 /* hover only where a real pointer exists, so phones never get stuck hover states */
 @media (hover:hover) and (pointer:fine){
@@ -197,6 +224,8 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:24px}
     <div class="chips" id="chips"></div>
   </div>
 
+  <section id="offers" class="offers"></section>
+
   <div id="out">
     <div id="sortbar" class="sortbar" hidden></div>
     <div id="results"></div>
@@ -212,9 +241,11 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:24px}
 <div class="overlay" id="overlay" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
     <div class="grab"></div>
-    <div class="row" style="margin-bottom:12px"><h3 id="cartTitle">🧺 سلتك</h3><button class="btn ghost" data-act="closeCart" style="min-height:40px;padding:0 16px">إغلاق</button></div>
+    <div class="row" style="margin-bottom:10px"><h3 id="cartTitle">🧺 سلتك</h3><button class="btn ghost" data-act="closeCart" style="min-height:40px;padding:0 16px">إغلاق</button></div>
+    <div id="ctools" class="ctools"></div>
     <div id="cartItems"></div>
     <div class="total"><span>الإجمالي التقريبي</span><span id="cartTotal"></span></div>
+    <div class="save" id="cartSave"></div>
     <p class="note">السعر النهائي يتأكد منه الفرع عند تجهيز الطلب، والدفع عند الاستلام.</p>
 
     <div class="box">
@@ -222,9 +253,13 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:24px}
       <input type="text" id="cName" autocomplete="name">
       <label for="cAddr" style="margin-top:10px">العنوان</label>
       <input type="text" id="cAddr" autocomplete="street-address" placeholder="الحي، الشارع، رقم المبنى">
+      <div class="lbl" style="margin:12px 0 6px">موقع البيت</div>
+      <div id="loc"></div>
     </div>
 
     <button class="btn block" data-act="send">أرسل الطلب عبر واتساب</button>
+    <p class="note" style="text-align:center;margin-top:12px">اسمك وعنوانك وموقعك محفوظة على جوالك فقط.
+      <button class="link" data-act="wipe">امسح بياناتي</button></p>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -256,24 +291,26 @@ if (CONFIG.demo) {
 
 /* ============ CATALOG (fake demo data) ============ */
 // P(name, size, price, category, extra keywords, branches where it is out of stock)
-const P = (name, size, price, cat, kw = [], out = []) => ({ name, size, price, cat, kw, out });
+// offer = { was: normal price, days: days left (0 = ends today), only: [branch ids] } and then 'price' is the OFFER price
+const P = (name, size, price, cat, kw = [], out = [], offer = null) => ({ name, size, price, cat, kw, out, offer });
+const endOfDay = d => { const t = new Date(); t.setHours(23, 59, 59, 999); return t.getTime() + d * 86400000; };
 const RAW = [
   // dairy & eggs
-  P('لبنة سادة','500 جم',8.5,'ألبان وبيض',['زبادي']),
-  P('لبنة سادة','250 جم',5,'ألبان وبيض',['زبادي']),
+  P('لبنة المراعي سادة','500 جم',8.5,'ألبان وبيض',['زبادي']),
+  P('لبنة المراعي سادة','250 جم',5,'ألبان وبيض',['زبادي']),
   P('لبنة بالزيتون','200 جم',6.5,'ألبان وبيض'),
-  P('قشطة','170 جم',6.5,'ألبان وبيض',['كريمة','قشدة']),
+  P('قشطة','170 جم',6.5,'ألبان وبيض',['كريمة','قشدة'],[],{was:8,days:3}),
   P('قشطة','100 جم',4,'ألبان وبيض',['كريمة','قشدة']),
   P('كريمة طبخ','250 مل',7,'ألبان وبيض',['قشطة']),
-  P('حليب طازج كامل الدسم','1 لتر',6.5,'ألبان وبيض'),
-  P('حليب طويل الأجل','1 لتر',6,'ألبان وبيض'),
-  P('حليب قليل الدسم','2 لتر',11,'ألبان وبيض'),
-  P('لبن رائب','1 لتر',5.5,'ألبان وبيض',['لبن']),
-  P('زبادي طبيعي','170 جم',2.5,'ألبان وبيض',['لبن']),
-  P('جبنة شرائح','200 جم',9,'ألبان وبيض',['جبن']),
+  P('حليب المراعي طازج كامل الدسم','1 لتر',6.5,'ألبان وبيض',[],[],{was:7.5,days:5}),
+  P('حليب نادك طازج كامل الدسم','1 لتر',6,'ألبان وبيض'),
+  P('حليب نادك قليل الدسم','2 لتر',11,'ألبان وبيض'),
+  P('لبن نادك','1 لتر',5.5,'ألبان وبيض',['رائب']),
+  P('زبادي نادك طبيعي','170 جم',2.5,'ألبان وبيض',['لبن']),
+  P('جبنة المراعي شرائح','200 جم',9,'ألبان وبيض',['جبن']),
   P('جبنة موزاريلا','400 جم',18,'ألبان وبيض',['جبن']),
   P('جبنة مثلثات','8 قطع',7,'ألبان وبيض',['جبن']),
-  P('زبدة','200 جم',11,'ألبان وبيض',['سمن']),
+  P('زبدة المراعي','200 جم',11,'ألبان وبيض',['سمن']),
   P('بيض','30 حبة',17,'ألبان وبيض',['بيضة'],['badr']),
   P('بيض','12 حبة',8,'ألبان وبيض',['بيضة']),
   // vegetables
@@ -302,11 +339,11 @@ const RAW = [
   P('رمان','1 كجم',10,'فواكه'),
   P('مانجو','1 كجم',12,'فواكه'),
   // drinks
-  P('عصير برتقال','1 لتر',7,'مشروبات',['جوس']),
-  P('عصير تفاح','1 لتر',6.5,'مشروبات',['جوس']),
-  P('عصير مانجو','1 لتر',7,'مشروبات',['جوس']),
+  P('عصير المراعي برتقال','1 لتر',7,'مشروبات',['جوس'],[],{was:9,days:2}),
+  P('عصير المراعي تفاح','1 لتر',6.5,'مشروبات',['جوس']),
+  P('عصير المراعي مانجو','1 لتر',7,'مشروبات',['جوس']),
   P('عصير ليمون ونعناع','1 لتر',8,'مشروبات',['جوس']),
-  P('مياه شرب','12 × 330 مل',8,'مشروبات',['ماء','موية']),
+  P('مياه شرب','12 × 330 مل',8,'مشروبات',['ماء','موية'],[],{was:10,days:4}),
   P('مياه شرب','6 × 1.5 لتر',9,'مشروبات',['ماء','موية']),
   P('مشروب غازي','6 علب',14,'مشروبات',['بيبسي','كولا']),
   P('شاي أحمر','100 كيس',12,'مشروبات',['شاهي']),
@@ -319,7 +356,7 @@ const RAW = [
   P('كرواسون','6 قطع',9,'مخبوزات'),
   P('دقيق','2 كجم',8,'مخبوزات',['طحين']),
   // canned & pantry
-  P('تونة','3 علب',11,'معلبات',['سمك']),
+  P('تونة','3 علب',11,'معلبات',['سمك'],[],{was:13.5,days:0}),
   P('فول معلب','400 جم',3,'معلبات'),
   P('حمص معلب','400 جم',3.5,'معلبات'),
   P('معجون طماطم','200 جم',2.5,'معلبات',['صلصة']),
@@ -329,7 +366,7 @@ const RAW = [
   P('زيت زيتون','500 مل',28,'معلبات',['زيت']),
   P('زيت نباتي','1.5 لتر',13,'معلبات',['زيت']),
   // rice & grains
-  P('أرز بسمتي','5 كجم',40,'أرز وحبوب',['رز']),
+  P('أرز بسمتي','5 كجم',40,'أرز وحبوب',['رز'],[],{was:48,days:6,only:['shifa']}),
   P('أرز مصري','2 كجم',12,'أرز وحبوب',['رز']),
   P('مكرونة اسباغيتي','400 جم',3.5,'أرز وحبوب',['معكرونة','باستا']),
   P('شعيرية','400 جم',3,'أرز وحبوب'),
@@ -386,6 +423,7 @@ const STOP = new Set(['ابغي','ابغا','ابي','ابا','ابغى','بدي
 
 const PRODUCTS = RAW.map((p, i) => ({
   ...p, id: i,
+  until: p.offer ? endOfDay(p.offer.days) : 0,
   nameWords: wordsOf(p.name),
   words: [...new Set([...wordsOf(p.name), ...p.kw.flatMap(wordsOf), ...wordsOf(p.cat)])]
 }));
@@ -419,10 +457,10 @@ function search(terms) {
   return strict.length ? strict : run((w, t) => strictMatch(w, t) || fuzzyMatch(w, t));
 }
 
-// Does a product name contain the two words next to each other, in this order? ("عصير تفاح" yes, "تفاح عصير" no)
+// Does a product name have the two words close together, in this order? ("عصير تفاح" yes, "تفاح عصير" no)
 function phrase(a, b) {
   return PRODUCTS.some(p => p.nameWords.some((w, i) =>
-    strictMatch(w, a) && p.nameWords[i + 1] !== undefined && strictMatch(p.nameWords[i + 1], b)));
+    strictMatch(w, a) && p.nameWords.slice(i + 1, i + 3).some(x => strictMatch(x, b))));
 }
 const hasStrict = t => PRODUCTS.some(p => p.words.some(w => strictMatch(w, t)));
 
@@ -453,7 +491,7 @@ function parseList(text) {
 /* ---- UI ---- */
 
 /* ============ STATE ============ */
-const state = { branch: CONFIG.branches[0].id, groups: [], sort: 'best', cart: {} };
+const state = { branch: CONFIG.branches[0].id, groups: [], sort: 'best', cart: {}, selectMode: false, sel: new Set(), confirmClear: false, loc: null };
 let lastSearched = ''; // the text of the last search, so we never search the same text twice
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -468,12 +506,34 @@ function store(key, val) {
   try { if (val === undefined) return localStorage.getItem(key) || ''; localStorage.setItem(key, val); } catch (e) { return ''; }
 }
 const loadLast = () => { try { const v = JSON.parse(store('last') || 'null'); return Array.isArray(v) && v.length ? v : null; } catch (e) { return null; } };
+const loadLoc = () => { try { const v = JSON.parse(store('loc') || 'null'); return v && isFinite(v.lat) && isFinite(v.lng) ? v : null; } catch (e) { return null; } };
 
+// A message at the bottom. Can carry one action button (used for "undo").
 let toastTimer;
-function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+function toast(msg, actLabel, actFn, ms = 3200) {
+  const t = $('toast');
+  t.textContent = '';
+  const s = document.createElement('span'); s.textContent = msg; t.appendChild(s);
+  t.classList.toggle('has-act', !!actFn);
+  if (actFn) {
+    const b = document.createElement('button'); b.textContent = actLabel;
+    b.onclick = () => { actFn(); t.classList.remove('show'); };
+    t.appendChild(b);
+  }
+  t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), actFn ? Math.max(ms, 6000) : ms);
 }
+
+/* ============ OFFERS ============ */
+// price in the catalog = the offer price; offer.was = the normal price. An offer can be limited to some branches and ends at the end of its last day.
+const offerOn = p => !!p.offer && (!p.offer.only || p.offer.only.includes(state.branch)) && Date.now() <= p.until;
+const priceNow = p => offerOn(p) ? p.price : (p.offer ? p.offer.was : p.price);
+const wasNow = p => offerOn(p) ? p.offer.was : null;
+const pct = p => Math.round((p.offer.was - p.price) / p.offer.was * 100);
+const untilText = p => new Date(p.until).toDateString() === new Date().toDateString()
+  ? 'ينتهي اليوم' : 'ينتهي ' + new Date(p.until).toLocaleDateString('ar-SA', { weekday: 'long' });
+const priceHtml = p => `<div class="price">${money(priceNow(p))}${wasNow(p) ? `<span class="was">${money(wasNow(p))}</span>` : ''}</div>`;
+const badgeHtml = p => offerOn(p) ? `<span class="badge">خصم ${pct(p)}%</span>` : '';
 
 /* ============ RENDER ============ */
 function renderHero() {
@@ -505,9 +565,9 @@ function renderAgain() {
 function sortedResults(terms) {
   const found = search(terms);
   const cmp = {
-    best: (a, b) => b.score - a.score || a.p.price - b.p.price,
-    low:  (a, b) => a.p.price - b.p.price,
-    high: (a, b) => b.p.price - a.p.price
+    best: (a, b) => b.score - a.score || priceNow(a.p) - priceNow(b.p),
+    low:  (a, b) => priceNow(a.p) - priceNow(b.p),
+    high: (a, b) => priceNow(b.p) - priceNow(a.p)
   }[state.sort];
   return [...found.filter(r => inStock(r.p)).sort(cmp), ...found.filter(r => !inStock(r.p)).sort(cmp)];
 }
@@ -525,11 +585,23 @@ function itemHtml(p, idx) {
     : q ? stepper(p.id, q)
     : `<button class="add" data-act="inc" data-k="${p.id}" aria-label="أضف ${esc(label(p))}">+</button>`;
   return `<div class="item ${out ? 'out' : ''}" style="--i:${Math.min(idx, 8)}">${tileHtml(p)}
-    <div class="info"><div class="nm">${esc(p.name)}</div><div class="sz">${esc(p.size)}</div><div class="price">${money(p.price)}</div></div>
+    <div class="info"><div class="nm">${esc(p.name)}${badgeHtml(p)}</div><div class="sz">${esc(p.size)}</div>${priceHtml(p)}${offerOn(p) ? `<div class="note">${untilText(p)}</div>` : ''}</div>
     <div class="act">${action}</div></div>`;
 }
 
+// "This week's offers": shown on the first screen, before the person searches
+function renderOffers() {
+  const list = state.groups.length ? [] : PRODUCTS.filter(p => offerOn(p) && inStock(p)).sort((a, b) => pct(b) - pct(a));
+  $('offers').innerHTML = list.length ? `<h2 class="oh">🔥 عروض الأسبوع</h2><div class="ocards">${list.map(p => {
+    const q = state.cart[p.id] ? state.cart[p.id].qty : 0;
+    return `<div class="ocard"><span class="badge">خصم ${pct(p)}%</span>${tileHtml(p)}
+      <div class="nm">${esc(p.name)}</div><div class="sz">${esc(p.size)}</div>${priceHtml(p)}<div class="note">${untilText(p)}</div>
+      <div class="oact">${q ? stepper(p.id, q) : `<button class="add" data-act="inc" data-k="${p.id}" aria-label="أضف ${esc(label(p))}">+</button>`}</div></div>`;
+  }).join('')}</div>` : '';
+}
+
 function renderResults(animate) {
+  renderOffers();
   const box = $('results');
   const bar = $('sortbar');
   $('out').classList.toggle('anim', !!animate);
@@ -565,54 +637,94 @@ function cartTotals() {
   const items = Object.entries(state.cart);
   const count = items.reduce((s, [, i]) => s + i.qty, 0);
   const total = items.reduce((s, [, i]) => s + (i.price || 0) * i.qty, 0);
-  return { items, count, total };
+  const saved = items.reduce((s, [, i]) => s + (i.was ? (i.was - i.price) * i.qty : 0), 0);
+  return { items, count, total, saved };
 }
 
 // Possible replacements for a product: same section, in stock here, most similar first
 function altsFor(id) {
   const p = PRODUCTS[id], base = new Set(p.nameWords);
   return PRODUCTS.filter(q => q.id !== id && q.cat === p.cat && inStock(q))
-    .map(q => ({ q, s: q.nameWords.filter(w => base.has(w)).length * 100 - Math.abs(q.price - p.price) }))
+    .map(q => ({ q, s: q.nameWords.filter(w => base.has(w)).length * 100 - Math.abs(priceNow(q) - priceNow(p)) }))
     .sort((a, b) => b.s - a.s).slice(0, 10).map(x => x.q);
 }
 
+// The replacement chain is 1 → 2 → 3, and it can never have a gap or a repeat.
+function normAlts(i) {
+  const seen = new Set(); let broken = false;
+  ['alt1', 'alt2', 'alt3'].forEach(k => {
+    if (broken || i[k] == null || seen.has(i[k]) || !inStock(PRODUCTS[i[k]])) { i[k] = null; broken = true; } else seen.add(i[k]);
+  });
+}
+
+const ALT_LABEL = { 1: 'البديل الأول', 2: 'إذا ما توفر الأول، البديل الثاني (اختياري)', 3: 'الخيار الأخير: إذا ما توفر الثاني' };
+const ALT_EMPTY = { 1: 'اختر بديل...', 2: 'بدون بديل ثاني', 3: 'لا تجيبه (الخيار الأخير)' };
+
 function altSelect(k, n, i) {
-  const other = n === 1 ? i.alt2 : i.alt1;
+  const others = [1, 2, 3].filter(x => x !== n).map(x => i['alt' + x]);
   const cur = i['alt' + n];
-  const opts = altsFor(i.id).filter(q => q.id !== other)
-    .map(q => `<option value="${q.id}" ${q.id === cur ? 'selected' : ''}>${esc(label(q))} - ${money(q.price)}</option>`).join('');
-  return `<div><small>${n === 1 ? 'البديل الأول' : 'إذا ما توفر الأول، البديل الثاني (اختياري)'}</small>
-    <select data-act="alt" data-k="${esc(k)}" data-n="${n}"><option value="">${n === 1 ? 'اختر بديل...' : 'بدون بديل ثاني'}</option>${opts}</select></div>`;
+  const opts = altsFor(i.id).filter(q => !others.includes(q.id))
+    .map(q => `<option value="${q.id}" ${q.id === cur ? 'selected' : ''}>${esc(label(q))} - ${money(priceNow(q))}</option>`).join('');
+  return `<div><small>${ALT_LABEL[n]}</small>
+    <select data-act="alt" data-k="${esc(k)}" data-n="${n}"><option value="">${ALT_EMPTY[n]}</option>${opts}</select></div>`;
 }
 
 function cartItemHtml([k, i]) {
   const del = i.mode !== 'sub';
-  const alts = (!del && !i.custom) ? `<div class="alts">${altSelect(k, 1, i)}${i.alt1 != null ? altSelect(k, 2, i) : ''}</div>` : '';
+  const alts = (!del && !i.custom)
+    ? `<div class="alts">${altSelect(k, 1, i)}${i.alt1 != null ? altSelect(k, 2, i) : ''}${i.alt2 != null ? altSelect(k, 3, i) : ''}</div>` : '';
   const hint = (!del && i.custom) ? '<p class="note">يستبدلونه بما يناسب</p>' : (!del && i.alt1 == null ? '<p class="note">إذا ما اخترت بديل، يستبدلونه بما يناسب</p>' : '');
+  const lead = state.selectMode
+    ? `<input type="checkbox" class="chk" data-act="sel" data-k="${esc(k)}" aria-label="تحديد ${esc(i.name)}" ${state.sel.has(k) ? 'checked' : ''}>` : '';
+  const trail = state.selectMode ? '' : `<button class="icon" data-act="remove" data-k="${esc(k)}" aria-label="احذف ${esc(i.name)} من السلة">🗑️</button>`;
+  const price = i.custom ? '' : `<div class="price">${money(i.price * i.qty)}${i.was ? `<span class="was">${money(i.was * i.qty)}</span>` : ''}</div>`;
   return `<div class="citem">
-    <div class="top">${i.custom ? '<div class="tile" style="--h:35">📝</div>' : tileHtml(PRODUCTS[i.id])}
-      <div class="info"><div class="nm">${esc(i.name)}</div><div class="sz">${i.custom ? 'طلب خاص' : esc(i.size)}</div>${i.custom ? '' : `<div class="price">${money(i.price * i.qty)}</div>`}</div>
+    <div class="top">${lead}${i.custom ? '<div class="tile" style="--h:35">📝</div>' : tileHtml(PRODUCTS[i.id])}
+      <div class="info"><div class="nm">${esc(i.name)}${i.was ? '<span class="badge">عرض</span>' : ''}</div><div class="sz">${i.custom ? 'طلب خاص' : esc(i.size)}</div>${price}</div>
       <div class="act">${stepper(k, i.qty)}</div></div>
-    <div class="fb"><span class="lbl" style="margin:0">إذا ما توفر هذا المنتج:</span>
+    <div class="fb"><div class="fbh"><span class="lbl" style="margin:0">إذا ما توفر هذا المنتج:</span>${trail}</div>
       <div class="seg"><button class="${del ? 'on' : ''}" data-act="mode" data-k="${esc(k)}" data-v="del">🚫 لا تجيبه</button>
       <button class="${del ? '' : 'on'}" data-act="mode" data-k="${esc(k)}" data-v="sub">🔄 استبدله</button></div>
       ${alts}${hint}</div></div>`;
 }
 
+function renderCtools() {
+  const n = state.sel.size;
+  $('ctools').innerHTML = !cartTotals().count ? ''
+    : state.selectMode ? `<button class="tbtn" data-act="selAll">تحديد الكل</button>
+        <button class="tbtn danger" data-act="delSel" ${n ? '' : 'disabled'}>🗑️ حذف المحدد (${n})</button>
+        <button class="tbtn" data-act="selCancel">إلغاء</button>`
+    : state.confirmClear ? `<span class="note" style="color:var(--warn);font-weight:700">تفريغ السلة كاملة؟</span>
+        <button class="tbtn danger" data-act="clearYes">نعم، أفرغها</button><button class="tbtn" data-act="clearNo">لا</button>`
+    : `<button class="tbtn" data-act="selMode">☑️ تحديد</button><button class="tbtn danger" data-act="clearAsk">إفراغ السلة</button>`;
+}
+
 function renderCart(pop) {
-  const { items, count, total } = cartTotals();
+  const { items, count, total, saved } = cartTotals();
   $('bar').classList.toggle('show', count > 0);
   $('barCount').textContent = `🧺 عرض السلة (${count})`;
   $('barTotal').textContent = money(total);
   $('cartTotal').textContent = money(total);
+  $('cartSave').textContent = saved > 0 ? `وفّرت ${money(saved)} 🎉` : '';
   $('cartItems').innerHTML = items.length ? items.map(cartItemHtml).join('') : '<p class="empty"><span class="big">🧺</span>السلة فاضية</p>';
+  renderCtools();
   if (pop) { const b = $('barBtn'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+}
+
+function renderLoc() {
+  const l = state.loc;
+  $('loc').innerHTML = l
+    ? `<div class="locok">📍 موقعك محدد${l.acc ? ` (الدقة التقريبية ${Math.round(l.acc)} متر)` : ''}</div>
+       ${l.acc > 200 ? '<p class="note">الدقة منخفضة، اكتب العنوان بوضوح.</p>' : ''}
+       <div class="ctools" style="margin:8px 0 0"><a class="tbtn" href="${esc(mapsUrl(l))}" target="_blank" rel="noopener">🗺️ افتح الخريطة</a>
+       <button class="tbtn" data-act="locate">تحديث</button><button class="tbtn" data-act="unlocate">إزالة</button></div>`
+    : `<button class="btn ghost block" data-act="locate">📍 حدد موقعي (اختياري)</button><p class="note">يساعد السائق يوصلك أسرع.</p>`;
 }
 
 function renderAll() { renderBranches(); renderResults(); renderCart(); }
 
 function openCart() {
-  renderCart();
+  renderCart(); renderLoc();
   const o = $('overlay');
   o.classList.add('open'); o.setAttribute('aria-hidden', 'false');
   document.body.classList.add('lock');
@@ -622,6 +734,29 @@ function closeCart() {
   const o = $('overlay');
   o.classList.remove('open'); o.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('lock');
+  state.selectMode = false; state.sel.clear(); state.confirmClear = false;
+}
+
+/* ============ LOCATION ============ */
+const mapsUrl = l => `https://maps.google.com/?q=${Number(l.lat).toFixed(6)},${Number(l.lng).toFixed(6)}`;
+
+function locate() {
+  if (!navigator.geolocation) return toast('جوالك أو متصفحك ما يدعم تحديد الموقع');
+  const b = document.querySelector('#loc [data-act=locate]');
+  if (b) { b.disabled = true; b.textContent = 'جاري تحديد موقعك...'; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    state.loc = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy };
+    store('loc', JSON.stringify(state.loc)); renderLoc(); toast('تم تحديد موقعك ✓');
+  }, err => {
+    renderLoc();
+    toast(err && err.code === 1 ? 'ما قدرنا نحدد موقعك. اسمح للموقع من إعدادات المتصفح وجرب مرة ثانية' : 'تعذر تحديد موقعك، تأكد من تشغيل الموقع في جوالك');
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+}
+
+function wipeMyData() {
+  ['name', 'addr', 'branch', 'loc', 'last'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  $('cName').value = ''; $('cAddr').value = ''; state.loc = null;
+  renderLoc(); renderAgain(); toast('تم مسح بياناتك من هذا الجهاز');
 }
 
 /* ============ ACTIONS ============ */
@@ -633,7 +768,7 @@ function doSearch(text, scroll) {
   if (scroll && state.groups.length) $('out').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
 }
 
-function newItem(p) { return { id: p.id, name: p.name, size: p.size, price: p.price, qty: 0, mode: 'del', alt1: null, alt2: null }; }
+function newItem(p) { return { id: p.id, name: p.name, size: p.size, price: priceNow(p), was: wasNow(p), qty: 0, mode: 'del', alt1: null, alt2: null, alt3: null }; }
 
 function changeQty(key, delta) {
   const k = String(key);
@@ -643,44 +778,62 @@ function changeQty(key, delta) {
     state.cart[k] = newItem(p);
   }
   state.cart[k].qty += delta;
-  if (state.cart[k].qty <= 0) delete state.cart[k];
+  if (state.cart[k].qty <= 0) { delete state.cart[k]; state.sel.delete(k); }
   renderResults(); renderCart(delta > 0);
   if (!cartTotals().count) closeCart();
+}
+
+// Remove items from the cart, with a few seconds to undo
+function removeKeys(keys) {
+  const entries = keys.filter(k => state.cart[k]).map(k => [k, state.cart[k]]);
+  if (!entries.length) return;
+  const wasOpen = $('overlay').classList.contains('open');
+  entries.forEach(([k]) => delete state.cart[k]);
+  state.sel.clear(); state.selectMode = false; state.confirmClear = false;
+  renderResults(); renderCart();
+  if (!cartTotals().count) closeCart();
+  toast(entries.length === 1 ? 'تم حذف المنتج' : `تم حذف ${entries.length} منتجات`, 'تراجع', () => {
+    entries.forEach(([k, i]) => { if (i.custom || inStock(PRODUCTS[i.id])) state.cart[k] = i; });
+    renderResults(); renderCart();
+    if (wasOpen) openCart();
+  });
 }
 
 // What the branch should do if this product is missing
 function fallbackText(i) {
   if (i.mode !== 'sub') return 'لا تجيبونه واحذفوه من الطلب';
-  const a1 = i.alt1 != null ? PRODUCTS[i.alt1] : null, a2 = i.alt2 != null ? PRODUCTS[i.alt2] : null;
-  if (!a1 && !a2) return 'استبدلوه بما يناسب';
-  let t = `استبدلوه بـ ${label(a1 || a2)}`;
-  if (a1 && a2) t += `، وإذا ما توفر استبدلوه بـ ${label(a2)}`;
+  const alts = [i.alt1, i.alt2, i.alt3].filter(x => x != null).map(id => PRODUCTS[id]);
+  if (!alts.length) return 'استبدلوه بما يناسب';
+  let t = `استبدلوه بـ ${label(alts[0])}`;
+  alts.slice(1).forEach(a => { t += `، وإذا ما توفر استبدلوه بـ ${label(a)}`; });
   return t + '، وإذا ما توفر أي بديل احذفوه';
 }
 
 function buildMessage() {
-  const { items, total } = cartTotals();
+  const { items, total, saved } = cartTotals();
   const b = branchObj();
   const lines = items.flatMap(([, i], n) => [
-    i.custom ? `${n + 1}. ${i.name} (طلب خاص) × ${i.qty}` : `${n + 1}. ${label(i)} × ${i.qty} = ${money(i.price * i.qty)}`,
+    i.custom ? `${n + 1}. ${i.name} (طلب خاص) × ${i.qty}` : `${n + 1}. ${label(i)} × ${i.qty} = ${money(i.price * i.qty)}${i.was ? ' (عرض)' : ''}`,
     `   ↳ إذا ما توفر: ${fallbackText(i)}`
   ]);
   return [
     `طلب جديد - فرع ${b.name}`,
     `الاسم: ${$('cName').value.trim()}`,
     `العنوان: ${$('cAddr').value.trim()}`,
+    ...(state.loc ? [`الموقع: ${mapsUrl(state.loc)}`] : []),
     '',
     'الطلبات:',
     ...lines,
     '',
-    `الإجمالي التقريبي: ${money(total)}`
+    `الإجمالي التقريبي: ${money(total)}`,
+    ...(saved > 0 ? [`(شامل خصم العروض: ${money(saved)})`] : [])
   ].join('\n');
 }
 
 function saveLast() {
   const ref = id => id == null ? null : { n: PRODUCTS[id].name, s: PRODUCTS[id].size };
   const last = cartTotals().items.filter(([, i]) => !i.custom)
-    .map(([, i]) => ({ n: i.name, s: i.size, q: i.qty, m: i.mode, a1: ref(i.alt1), a2: ref(i.alt2) }));
+    .map(([, i]) => ({ n: i.name, s: i.size, q: i.qty, m: i.mode, a1: ref(i.alt1), a2: ref(i.alt2), a3: ref(i.alt3) }));
   if (last.length) store('last', JSON.stringify(last));
 }
 
@@ -699,16 +852,15 @@ function sendOrder() {
 // Put the last order back in the cart (only what is still available in this branch)
 function orderAgain() {
   const last = loadLast(); if (!last) return;
-  const find = (n, s) => PRODUCTS.find(p => p.name === n && p.size === s);
+  const find = r => r && PRODUCTS.find(p => p.name === r.n && p.size === r.s);
   let added = 0; const missing = [];
   for (const s of last) {
-    const p = find(s.n, s.s);
+    const p = find(s);
     if (!p || !inStock(p)) { missing.push(s.n); continue; }
     const it = state.cart[p.id] || (state.cart[p.id] = newItem(p));
     it.qty += s.q; it.mode = s.m === 'sub' ? 'sub' : 'del';
-    const a1 = s.a1 && find(s.a1.n, s.a1.s), a2 = s.a2 && find(s.a2.n, s.a2.s);
-    it.alt1 = a1 && inStock(a1) ? a1.id : null;
-    it.alt2 = it.alt1 != null && a2 && inStock(a2) && a2.id !== it.alt1 ? a2.id : null;
+    [s.a1, s.a2, s.a3].forEach((r, x) => { const a = find(r); it['alt' + (x + 1)] = a ? a.id : null; });
+    normAlts(it);
     added++;
   }
   renderResults(); renderCart(true);
@@ -716,27 +868,43 @@ function orderAgain() {
   toast(missing.length ? `أضفنا ${added} منتجات. غير متوفر في هذا الفرع: ${missing.join('، ')}` : `أضفنا ${added} منتجات من طلبك السابق`);
 }
 
+function changeBranch(id) {
+  state.branch = id; store('branch', id);
+  // drop items that are not here, and refresh offer prices and replacements for the rest
+  Object.entries(state.cart).forEach(([k, i]) => {
+    if (i.custom) return;
+    const p = PRODUCTS[i.id];
+    if (!inStock(p)) { delete state.cart[k]; state.sel.delete(k); return; }
+    i.price = priceNow(p); i.was = wasNow(p); normAlts(i);
+  });
+  renderAll();
+}
+
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
   if (!t || t.tagName === 'SELECT') return;
-  const act = t.dataset.act;
+  const act = t.dataset.act, k = t.dataset.k;
   if (act === 'search') doSearch($('list').value, true);
   else if (act === 'clear') { $('list').value = ''; lastSearched = ''; state.groups = []; renderResults(); $('list').focus(); }
   else if (act === 'chip') { $('list').value = t.dataset.v; doSearch(t.dataset.v, true); }
   else if (act === 'sort') { state.sort = t.dataset.v; renderResults(); }
-  else if (act === 'branch') {
-    state.branch = t.dataset.id;
-    // drop items and replacements that are not available in the new branch
-    Object.entries(state.cart).forEach(([k, i]) => {
-      if (!i.custom && !inStock(PRODUCTS[i.id])) delete state.cart[k];
-      else if (!i.custom) { if (i.alt1 != null && !inStock(PRODUCTS[i.alt1])) i.alt1 = null; if (i.alt2 != null && !inStock(PRODUCTS[i.alt2])) i.alt2 = null; if (i.alt1 == null) i.alt2 = null; }
-    });
-    renderAll();
-  }
-  else if (act === 'inc') changeQty(t.dataset.k, 1);
-  else if (act === 'dec') changeQty(t.dataset.k, -1);
-  else if (act === 'mode') { const i = state.cart[t.dataset.k]; if (i) { i.mode = t.dataset.v; renderCart(); } }
+  else if (act === 'branch') changeBranch(t.dataset.id);
+  else if (act === 'inc') changeQty(k, 1);
+  else if (act === 'dec') changeQty(k, -1);
+  else if (act === 'mode') { const i = state.cart[k]; if (i) { i.mode = t.dataset.v; renderCart(); } }
   else if (act === 'custom') { state.cart['c:' + t.dataset.v] = { name: t.dataset.v, price: 0, qty: 1, custom: true, mode: 'sub' }; renderResults(); renderCart(true); }
+  else if (act === 'remove') removeKeys([k]);
+  else if (act === 'selMode') { state.selectMode = true; state.sel.clear(); renderCart(); }
+  else if (act === 'selCancel') { state.selectMode = false; state.sel.clear(); renderCart(); }
+  else if (act === 'sel') { t.checked ? state.sel.add(k) : state.sel.delete(k); renderCtools(); }
+  else if (act === 'selAll') { Object.keys(state.cart).forEach(x => state.sel.add(x)); renderCart(); }
+  else if (act === 'delSel') removeKeys([...state.sel]);
+  else if (act === 'clearAsk') { state.confirmClear = true; renderCtools(); }
+  else if (act === 'clearNo') { state.confirmClear = false; renderCtools(); }
+  else if (act === 'clearYes') removeKeys(Object.keys(state.cart));
+  else if (act === 'locate') locate();
+  else if (act === 'unlocate') { state.loc = null; store('loc', ''); renderLoc(); }
+  else if (act === 'wipe') wipeMyData();
   else if (act === 'again') orderAgain();
   else if (act === 'openCart') openCart();
   else if (act === 'closeCart') closeCart();
@@ -746,9 +914,8 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset && t.dataset.act === 'alt') {
     const i = state.cart[t.dataset.k]; if (!i) return;
-    const v = t.value === '' ? null : Number(t.value);
-    if (t.dataset.n === '1') { i.alt1 = v; if (v == null) i.alt2 = null; else if (i.alt2 === v) i.alt2 = null; }
-    else i.alt2 = v;
+    i['alt' + t.dataset.n] = t.value === '' ? null : Number(t.value);
+    normAlts(i);
     renderCart();
   }
 });
@@ -771,9 +938,12 @@ $('list').addEventListener('blur', () => {
 });
 
 /* ============ START ============ */
+const savedBranch = store('branch');
+if (CONFIG.branches.some(b => b.id === savedBranch)) state.branch = savedBranch;
+state.loc = loadLoc();
 renderHero();
 $('cName').value = store('name'); $('cAddr').value = store('addr');
-renderChips(); renderAgain(); renderAll();
+renderChips(); renderAgain(); renderAll(); renderLoc();
 </script>
 </body>
 </html>
