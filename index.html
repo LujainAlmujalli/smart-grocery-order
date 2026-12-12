@@ -95,6 +95,8 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--brand);b
 .item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:8px;box-shadow:var(--shadow)}
 .item.out .tile,.item.out .info{opacity:.5}
 .tile{width:60px;height:60px;border-radius:15px;display:grid;place-items:center;font-size:2rem;flex:none;background:hsl(var(--h,150) var(--tile-s) var(--tile-l))}
+.tile.photo{background:#fff;padding:4px}
+.tile img{width:100%;height:100%;object-fit:contain;border-radius:11px}
 .info{flex:1;min-width:0}
 .nm{font-weight:700;line-height:1.35}
 .sz{color:var(--muted);font-size:.84rem}
@@ -171,6 +173,21 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:24px}
 .toast.has-act{pointer-events:auto}
 .toast button{background:none;border:0;color:#9be0b8;font-weight:800;margin-inline-start:14px;padding:6px 4px;cursor:pointer}
 
+/* house photo, consent, confirmation */
+.pthumb{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:8px}
+.consent{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;font-size:.9rem;line-height:1.5}
+.consent input{width:22px;height:22px;accent-color:var(--brand);flex:none;margin-top:2px}
+.consent[hidden],.privacy[hidden]{display:none}
+.consent.err{outline:2px solid var(--warn);outline-offset:4px;border-radius:8px}
+.privacy{background:var(--brand-l);border-radius:14px;padding:12px;margin:0 0 12px;font-size:.86rem;line-height:1.9}
+.done{text-align:center;padding:18px 0 8px}
+.done .big{font-size:3.2rem;line-height:1.2}
+.done h3{margin:6px 0}
+.done .num{display:inline-block;direction:ltr;font-size:1.5rem;font-weight:800;letter-spacing:.12em;background:var(--brand-l);color:var(--brand-d);padding:4px 16px;border-radius:12px;margin:6px 0 10px}
+.done .btn{margin-top:10px}
+a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center}
+.btn:disabled{opacity:.6;cursor:default}
+
 /* hover only where a real pointer exists, so phones never get stuck hover states */
 @media (hover:hover) and (pointer:fine){
   .btn:not(.ghost):hover{background:var(--brand-d)}
@@ -242,28 +259,50 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:24px}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
     <div class="grab"></div>
     <div class="row" style="margin-bottom:10px"><h3 id="cartTitle">🧺 سلتك</h3><button class="btn ghost" data-act="closeCart" style="min-height:40px;padding:0 16px">إغلاق</button></div>
-    <div id="ctools" class="ctools"></div>
-    <div id="cartItems"></div>
-    <div class="total"><span>الإجمالي التقريبي</span><span id="cartTotal"></span></div>
-    <div class="save" id="cartSave"></div>
-    <p class="note">السعر النهائي يتأكد منه الفرع عند تجهيز الطلب، والدفع عند الاستلام.</p>
 
-    <div class="box">
-      <label for="cName">الاسم</label>
-      <input type="text" id="cName" autocomplete="name">
-      <label for="cAddr" style="margin-top:10px">العنوان</label>
-      <input type="text" id="cAddr" autocomplete="street-address" placeholder="الحي، الشارع، رقم المبنى">
-      <div class="lbl" style="margin:12px 0 6px">موقع البيت</div>
-      <div id="loc"></div>
+    <div id="donePart" hidden></div>
+
+    <div id="cartPart">
+      <div id="ctools" class="ctools"></div>
+      <div id="cartItems"></div>
+      <div class="total"><span>الإجمالي التقريبي</span><span id="cartTotal"></span></div>
+      <div class="save" id="cartSave"></div>
+      <p class="note">السعر النهائي يتأكد منه الفرع عند تجهيز الطلب، والدفع عند الاستلام.</p>
+
+      <div class="box">
+        <label for="cName">الاسم</label>
+        <input type="text" id="cName" autocomplete="name">
+        <label for="cAddr" style="margin-top:10px">العنوان</label>
+        <input type="text" id="cAddr" autocomplete="street-address" placeholder="الحي، الشارع، رقم المبنى">
+        <div class="lbl" style="margin:12px 0 6px">موقع البيت</div>
+        <div id="loc"></div>
+        <div class="lbl" style="margin:14px 0 6px">صورة البيت أو الباب</div>
+        <div id="photo"></div>
+        <input type="file" id="photoFile" accept="image/*" hidden>
+      </div>
+
+      <label class="consent" id="consentRow" hidden>
+        <input type="checkbox" id="consent">
+        <span>أوافق على حفظ اسمي وعنواني وموقعي وصورة بيتي لتجهيز طلبي وتوصيله.
+          <button class="link" type="button" data-act="privacy">التفاصيل</button></span>
+      </label>
+      <!-- STORE: review and edit this privacy text before going live with real customers -->
+      <div class="privacy" id="privacy" hidden>
+        <b>وش نحفظ؟</b> اسمك وعنوانك وتفاصيل طلبك، وموقعك وصورة بيتك إذا أضفتهم.<br>
+        <b>ليش؟</b> عشان نجهز طلبك ونوصله لك.<br>
+        <b>مين يشوفها؟</b> موظفو الفرع اللي اخترته فقط.<br>
+        <b>حذف بياناتك:</b> تواصل مع المتجر على الواتساب وراح نحذفها.
+      </div>
+
+      <button class="btn block" id="sendBtn" data-act="send">أرسل الطلب عبر واتساب</button>
+      <p class="note" style="text-align:center;margin-top:12px">اسمك وعنوانك وموقعك وصورتك محفوظة على جوالك لتسهيل طلبك الجاي.
+        <button class="link" data-act="wipe">امسح بياناتي</button></p>
     </div>
-
-    <button class="btn block" data-act="send">أرسل الطلب عبر واتساب</button>
-    <p class="note" style="text-align:center;margin-top:12px">اسمك وعنوانك وموقعك محفوظة على جوالك فقط.
-      <button class="link" data-act="wipe">امسح بياناتي</button></p>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="backend.js"></script>
 <script>
 /* ============ CONFIG: change these for each store ============ */
 const CONFIG = {
@@ -387,6 +426,13 @@ const RAW = [
   P('أكياس نفايات','30 حبة',7,'تنظيف ومنظفات',['زبالة'])
 ];
 
+// REAL PRODUCT PHOTOS. Put the pictures in an "images" folder next to index.html, then list them here:
+//   'product name|size': 'images/file-name.jpg'
+// Products with no photo (or a missing file) keep their emoji. Use small pictures (about 400px wide, under 60 KB).
+const IMG = {
+  // 'لبنة المراعي سادة|500 جم': 'images/almarai-labneh-500.jpg',
+};
+
 // Section buttons: [icon, word that the search understands]
 const CHIPS = [['🥛','ألبان'],['🥬','خضار'],['🍎','فواكه'],['🧃','مشروبات'],['🍞','مخبوزات'],['🥫','معلبات'],['🍚','أرز'],['🍗','لحوم'],['🧼','تنظيف']];
 
@@ -407,7 +453,9 @@ const ICONS = [
 ];
 const iconFor = p => (ICONS.find(([re]) => re.test(p.name)) || [0, CAT_ICON[p.cat] || '🛒'])[1];
 // To use real photos later, add an `img` field to a product and this tile will show it
-const tileHtml = p => `<div class="tile" style="--h:${CAT_HUE[p.cat] || 150}">${p.img ? `<img src="${esc(p.img)}" alt="" width="56" height="56" style="border-radius:14px;object-fit:cover">` : iconFor(p)}</div>`;
+const tileHtml = p => `<div class="tile ${p.img ? 'photo' : ''}" style="--h:${CAT_HUE[p.cat] || 150}">${p.img
+  ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" data-e="${iconFor(p)}" onerror="this.parentNode.classList.remove('photo');this.parentNode.textContent=this.dataset.e">`
+  : iconFor(p)}</div>`;
 
 /* ============ SMART SEARCH (pure logic, no DOM) ============ */
 // Make Arabic text comparable: remove diacritics, unify letter shapes
@@ -424,6 +472,7 @@ const STOP = new Set(['ابغي','ابغا','ابي','ابا','ابغى','بدي
 const PRODUCTS = RAW.map((p, i) => ({
   ...p, id: i,
   until: p.offer ? endOfDay(p.offer.days) : 0,
+  img: IMG[p.name + '|' + p.size] || '',
   nameWords: wordsOf(p.name),
   words: [...new Set([...wordsOf(p.name), ...p.kw.flatMap(wordsOf), ...wordsOf(p.cat)])]
 }));
@@ -491,7 +540,7 @@ function parseList(text) {
 /* ---- UI ---- */
 
 /* ============ STATE ============ */
-const state = { branch: CONFIG.branches[0].id, groups: [], sort: 'best', cart: {}, selectMode: false, sel: new Set(), confirmClear: false, loc: null };
+const state = { branch: CONFIG.branches[0].id, groups: [], sort: 'best', cart: {}, selectMode: false, sel: new Set(), confirmClear: false, loc: null, photo: null, done: null, sending: false };
 let lastSearched = ''; // the text of the last search, so we never search the same text twice
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -701,7 +750,9 @@ function renderCtools() {
 
 function renderCart(pop) {
   const { items, count, total, saved } = cartTotals();
-  $('bar').classList.toggle('show', count > 0);
+  $('cartPart').hidden = !!state.done; $('donePart').hidden = !state.done;
+  if (state.done) renderDone();
+  $('bar').classList.toggle('show', count > 0 && !state.done);
   $('barCount').textContent = `🧺 عرض السلة (${count})`;
   $('barTotal').textContent = money(total);
   $('cartTotal').textContent = money(total);
@@ -724,7 +775,7 @@ function renderLoc() {
 function renderAll() { renderBranches(); renderResults(); renderCart(); }
 
 function openCart() {
-  renderCart(); renderLoc();
+  renderCart(); renderLoc(); renderPhoto();
   const o = $('overlay');
   o.classList.add('open'); o.setAttribute('aria-hidden', 'false');
   document.body.classList.add('lock');
@@ -735,6 +786,7 @@ function closeCart() {
   o.classList.remove('open'); o.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('lock');
   state.selectMode = false; state.sel.clear(); state.confirmClear = false;
+  if (state.done) { state.cart = {}; state.done = null; renderResults(); renderCart(); }
 }
 
 /* ============ LOCATION ============ */
@@ -754,9 +806,9 @@ function locate() {
 }
 
 function wipeMyData() {
-  ['name', 'addr', 'branch', 'loc', 'last'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
-  $('cName').value = ''; $('cAddr').value = ''; state.loc = null;
-  renderLoc(); renderAgain(); toast('تم مسح بياناتك من هذا الجهاز');
+  ['name', 'addr', 'branch', 'loc', 'last', 'photo'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  $('cName').value = ''; $('cAddr').value = ''; state.loc = null; state.photo = null;
+  renderLoc(); renderPhoto(); renderAgain(); toast('تم مسح بياناتك من هذا الجهاز');
 }
 
 /* ============ ACTIONS ============ */
@@ -809,7 +861,7 @@ function fallbackText(i) {
   return t + '، وإذا ما توفر أي بديل احذفوه';
 }
 
-function buildMessage() {
+function buildMessage(number) {
   const { items, total, saved } = cartTotals();
   const b = branchObj();
   const lines = items.flatMap(([, i], n) => [
@@ -817,7 +869,7 @@ function buildMessage() {
     `   ↳ إذا ما توفر: ${fallbackText(i)}`
   ]);
   return [
-    `طلب جديد - فرع ${b.name}`,
+    `طلب جديد${number ? ' #' + number : ''} - فرع ${b.name}`,
     `الاسم: ${$('cName').value.trim()}`,
     `العنوان: ${$('cAddr').value.trim()}`,
     ...(state.loc ? [`الموقع: ${mapsUrl(state.loc)}`] : []),
@@ -837,16 +889,100 @@ function saveLast() {
   if (last.length) store('last', JSON.stringify(last));
 }
 
-function sendOrder() {
+// The order as it is saved in the database (every field here must also be allowed in firestore.rules)
+function buildOrder() {
+  const { items, total, saved } = cartTotals();
+  return {
+    number: Backend.newNumber(), status: 'new', branch: branchObj().name,
+    name: $('cName').value.trim(), address: $('cAddr').value.trim(),
+    loc: state.loc ? { lat: +Number(state.loc.lat).toFixed(6), lng: +Number(state.loc.lng).toFixed(6), acc: state.loc.acc ? Math.round(state.loc.acc) : null } : null,
+    items: items.map(([, i]) => ({ name: i.name, size: i.custom ? null : i.size, qty: i.qty, price: i.custom ? null : i.price, was: i.was || null, custom: !!i.custom, fallback: fallbackText(i) })),
+    total: Math.round(total * 100) / 100, saved: Math.round(saved * 100) / 100,
+    photo: state.photo || null, consent: Backend.mode === 'firebase'
+  };
+}
+
+// When the order is saved online the WhatsApp message is short: the branch reads the details in its dashboard
+function shortMessage(number) {
+  const { count, total } = cartTotals();
+  return [
+    `طلب جديد #${number} - فرع ${branchObj().name}`,
+    `الاسم: ${$('cName').value.trim()}`,
+    `عدد المنتجات: ${count}`,
+    `الإجمالي التقريبي: ${money(total)}`,
+    'التفاصيل الكاملة في لوحة الطلبات.'
+  ].join('\n');
+}
+
+function setSending(on) {
+  const b = $('sendBtn'); b.disabled = on;
+  b.textContent = on ? 'جاري إرسال الطلب...' : (Backend.mode === 'firebase' ? 'أرسل الطلب' : 'أرسل الطلب عبر واتساب');
+}
+
+async function sendOrder() {
+  if (state.sending) return; // a second tap must not create a second order
   const name = $('cName'), addr = $('cAddr');
   let ok = true;
   [name, addr].forEach(el => { const bad = !el.value.trim(); el.classList.toggle('err', bad); if (bad && ok) { el.focus(); ok = false; } });
+  const needConsent = Backend.mode === 'firebase';
+  $('consentRow').classList.remove('err');
+  if (ok && needConsent && !$('consent').checked) { $('consentRow').classList.add('err'); toast('وافق على حفظ بياناتك عشان نكمل الطلب'); ok = false; }
   if (!ok || !cartTotals().count) return;
+
+  state.sending = true; setSending(true);
   store('name', name.value.trim()); store('addr', addr.value.trim());
-  const url = `https://wa.me/${branchObj().phone}?text=${encodeURIComponent(buildMessage())}`;
+  // open the WhatsApp tab right now, while the tap is fresh (phones block windows opened later); we fill it in once the order is saved
+  let win = null;
+  try { win = window.open('', '_blank'); } catch (e) {}
+  const order = buildOrder();
+  let saved = null;
+  try { saved = await Backend.saveOrder(order); } catch (e) { console.error(e); }
+  const text = saved && Backend.mode === 'firebase' ? shortMessage(order.number) : buildMessage(saved ? order.number : null);
+  const url = `https://wa.me/${branchObj().phone}?text=${encodeURIComponent(text)}`;
+  let opened = false;
+  if (win) { try { win.location.href = url; opened = true; } catch (e) {} }
   saveLast(); renderAgain();
-  window.open(url, '_blank');
-  toast('تم فتح واتساب، اضغط إرسال لتأكيد طلبك');
+  state.done = { number: saved ? order.number : null, url, saved: !!saved, opened };
+  state.sending = false; setSending(false);
+  if (!saved && Backend.mode === 'firebase') toast('ما قدرنا نحفظ الطلب أونلاين، فأرسلناه بالواتساب كامل');
+  renderCart();
+}
+
+function renderDone() {
+  const d = state.done; if (!d) return;
+  $('donePart').innerHTML = `<div class="done"><div class="big" aria-hidden="true">✅</div><h3>${d.saved && Backend.mode === 'firebase' ? 'تم استلام طلبك' : 'طلبك جاهز للإرسال'}</h3>
+    ${d.number ? `<div class="num">#${esc(d.number)}</div>` : ''}
+    <p class="note">${d.opened ? 'فتحنا لك واتساب، اضغط إرسال عشان يوصل التأكيد للفرع.' : 'اضغط الزر عشان تفتح واتساب وترسل التأكيد للفرع.'}</p>
+    <a class="btn block" href="${esc(d.url)}" target="_blank" rel="noopener">📲 افتح واتساب وأرسل التأكيد</a>
+    <button class="btn ghost block" data-act="newOrder">طلب جديد</button></div>`;
+}
+
+/* ============ HOUSE PHOTO ============ */
+// Shrink the picture on the phone first, so it is small enough to save (about 100 KB)
+function shrinkPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      for (const [max, q] of [[900, .72], [720, .65], [560, .6]]) {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const out = c.toDataURL('image/jpeg', q);
+        if (out.length < 600000) return resolve(out);
+      }
+      reject(new Error('too-big'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad-image')); };
+    img.src = url;
+  });
+}
+
+function renderPhoto() {
+  $('photo').innerHTML = state.photo
+    ? `<img class="pthumb" src="${esc(state.photo)}" alt="صورة البيت"><div class="ctools"><button class="tbtn" data-act="photoPick">غيّر الصورة</button><button class="tbtn" data-act="photoClear">إزالة</button></div>`
+    : `<button class="btn ghost block" data-act="photoPick">📷 أضف صورة للباب أو البيت (اختياري)</button>
+       <p class="note">تساعد السائق يعرف بيتك.${Backend.mode === 'local' ? ' (في النسخة التجريبية تنحفظ على جوالك فقط)' : ''}</p>`;
 }
 
 // Put the last order back in the cart (only what is still available in this branch)
@@ -904,6 +1040,10 @@ document.addEventListener('click', e => {
   else if (act === 'clearYes') removeKeys(Object.keys(state.cart));
   else if (act === 'locate') locate();
   else if (act === 'unlocate') { state.loc = null; store('loc', ''); renderLoc(); }
+  else if (act === 'photoPick') $('photoFile').click();
+  else if (act === 'photoClear') { state.photo = null; store('photo', ''); renderPhoto(); }
+  else if (act === 'privacy') { const p = $('privacy'); p.hidden = !p.hidden; }
+  else if (act === 'newOrder') { closeCart(); }
   else if (act === 'wipe') wipeMyData();
   else if (act === 'again') orderAgain();
   else if (act === 'openCart') openCart();
@@ -920,6 +1060,14 @@ document.addEventListener('change', e => {
   }
 });
 $('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeCart(); });
+$('photoFile').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    state.photo = await shrinkPhoto(f);
+    store('photo', state.photo); renderPhoto(); toast('تمت إضافة الصورة ✓');
+  } catch (err) { toast('ما قدرنا نقرأ الصورة، جرب صورة ثانية'); }
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('overlay').classList.contains('open')) closeCart(); });
 
 /* ----- search triggers: Enter, the phone's search key / ✓ above the iPhone keyboard, or the button ----- */
@@ -941,9 +1089,12 @@ $('list').addEventListener('blur', () => {
 const savedBranch = store('branch');
 if (CONFIG.branches.some(b => b.id === savedBranch)) state.branch = savedBranch;
 state.loc = loadLoc();
+{ const sp = store('photo'); if (/^data:image\/jpeg;base64,/.test(sp)) state.photo = sp; }
+$('consentRow').hidden = Backend.mode !== 'firebase';
+setSending(false);
 renderHero();
 $('cName').value = store('name'); $('cAddr').value = store('addr');
-renderChips(); renderAgain(); renderAll(); renderLoc();
+renderChips(); renderAgain(); renderAll(); renderLoc(); renderPhoto();
 </script>
 </body>
 </html>

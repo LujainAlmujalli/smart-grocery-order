@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة الطلبات</title>
+<style>
+:root{--brand:#1f7a4d;--brand-d:#165a39;--brand-l:#e6f3ec;--bg:#f5f6f4;--card:#fff;--ink:#1c2420;--mut:#62706a;--line:#e2e6e3;--warn:#c2410c;--ease:cubic-bezier(.23,1,.32,1)}
+@media(prefers-color-scheme:dark){:root{--brand:#3fb97c;--brand-d:#7fd9ab;--brand-l:#17301f;--bg:#101412;--card:#1a201d;--ink:#eef2ef;--mut:#9aa8a1;--line:#2b3430;--warn:#fb923c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+header{background:var(--brand);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:1.1rem;margin:0;flex:1}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;min-height:40px;padding:0 14px;font:inherit;cursor:pointer}
+header button:active{transform:scale(.97)}
+main{max-width:760px;margin:0 auto;padding:14px 16px 60px}
+.demo{background:var(--brand-l);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:.9rem}
+.login{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:380px;margin:30px auto}
+input,select{width:100%;min-height:46px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);margin:4px 0 10px}
+.btn{min-height:46px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-weight:700;padding:0 18px;cursor:pointer;transition:transform .15s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn.block{width:100%}
+.btn.sm{min-height:40px;font-size:.92rem;padding:0 14px}
+.btn.ghost{background:var(--brand-l);color:var(--brand-d)}
+.btn.warn{background:transparent;color:var(--warn);border:1px solid var(--warn)}
+.err{color:var(--warn);font-size:.9rem;min-height:1.2em}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.tab{flex:none;min-height:42px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 14px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.tab b{margin-inline-start:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;animation:in .28s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}.btn{transition:none}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.num{direction:ltr;font-weight:800;font-size:1.15rem;letter-spacing:.1em;background:var(--brand-l);color:var(--brand-d);border-radius:10px;padding:2px 10px}
+.mut{color:var(--mut);font-size:.88rem}
+.who{margin:8px 0 4px;font-weight:700}
+.items{list-style:none;margin:8px 0;padding:0}
+.items li{padding:7px 0;border-top:1px dashed var(--line)}
+.items .fb{color:var(--mut);font-size:.85rem}
+.tot{display:flex;justify-content:space-between;font-weight:800;border-top:1px solid var(--line);padding-top:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.thumb{width:100%;max-height:200px;object-fit:cover;border-radius:12px;cursor:zoom-in;margin-top:6px}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:9;padding:12px}
+.lb img{max-width:100%;max-height:100%;border-radius:8px}
+.empty{text-align:center;color:var(--mut);padding:40px 0}
+[hidden]{display:none!important}
+@media print{header,.tabs,.acts,.demo,.filters{display:none!important}.card{break-inside:avoid;border:1px solid #999}body{background:#fff;color:#000}.card.noprint{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📋 لوحة الطلبات</h1>
+  <button id="sound" aria-pressed="false">🔕 الصوت</button>
+  <button id="logout" hidden>خروج</button>
+</header>
+<main>
+  <div class="demo" id="demoNote" hidden>وضع تجريبي: تشوف هنا الطلبات اللي انعملت من نفس المتصفح فقط. عشان توصل طلبات العملاء الحقيقية فعّل Firebase في ملف backend.js.</div>
+
+  <form class="login" id="loginForm" hidden>
+    <h2 style="margin-top:0">دخول الموظفين</h2>
+    <label for="em">البريد</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">كلمة المرور</label><input id="pw" type="password" autocomplete="current-password" required>
+    <div class="err" id="loginErr" role="alert"></div>
+    <button class="btn block" type="submit">دخول</button>
+  </form>
+
+  <section id="panel" hidden>
+    <div class="err" id="panelErr" role="alert"></div>
+    <div class="filters"><label for="branch" class="mut">الفرع</label><select id="branch"><option value="">كل الفروع</option></select></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="list"></div>
+  </section>
+</main>
+<script src="backend.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const STATUS = { new: 'جديد', preparing: 'جاري التجهيز', done: 'تم التسليم', cancelled: 'ملغي' };
+const NEXT = {
+  new: [['preparing', 'ابدأ التجهيز', ''], ['cancelled', 'إلغاء', 'warn']],
+  preparing: [['done', 'تم التسليم', ''], ['cancelled', 'إلغاء', 'warn']],
+  done: [['new', 'إعادة فتح', 'ghost']],
+  cancelled: [['new', 'إعادة فتح', 'ghost']]
+};
+const money = n => (Math.round(n * 100) / 100).toLocaleString('ar-SA') + ' ريال';
+let orders = [], tab = 'new', branch = '', seen = null, soundOn = false, unsub = null, ctx = null;
+window.__beeps = 0;
+
+function ago(ms) {
+  const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+  if (m < 1) return 'الحين';
+  if (m < 60) return `قبل ${m} دقيقة`;
+  const h = Math.round(m / 60);
+  return h < 24 ? `قبل ${h} ساعة` : new Date(ms).toLocaleDateString('ar-SA');
+}
+
+function beep() {
+  window.__beeps++;
+  if (!soundOn) return;
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + .25);
+  } catch (e) {}
+}
+
+function card(o) {
+  const items = (o.items || []).map(i => `<li><b>${esc(i.qty)}×</b> ${esc(i.name)}${i.size ? ' ' + esc(i.size) : ''}
+      ${i.price != null ? `<span class="mut"> · ${money(i.price * i.qty)}</span>` : ''}
+      ${i.fallback ? `<div class="fb">إذا ما توفر: ${esc(i.fallback)}</div>` : ''}</li>`).join('');
+  const loc = o.loc && isFinite(o.loc.lat) && isFinite(o.loc.lng)
+    ? `<a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${+o.loc.lat},${+o.loc.lng}">📍 افتح الموقع</a>` : '';
+  const photo = typeof o.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(o.photo)
+    ? `<img class="thumb" data-lb="1" src="${o.photo}" alt="صورة البيت">` : '';
+  const acts = (NEXT[o.status] || []).map(([s, t, c]) => `<button class="btn sm ${c}" data-id="${esc(o.id)}" data-set="${s}">${t}</button>`).join('');
+  return `<article class="card"><div class="top"><span class="num">#${esc(o.number)}</span><span class="mut">${esc(o.branch)} · ${ago(o.createdAt)}</span></div>
+    <div class="who">${esc(o.name)}</div><div>${esc(o.address)}</div>${photo}
+    <ul class="items">${items}</ul>
+    <div class="tot"><span>الإجمالي</span><span>${money(+o.total || 0)}</span></div>
+    ${o.saved > 0 ? `<div class="mut">وفّر العميل ${money(+o.saved)}</div>` : ''}
+    <div class="acts">${acts}${loc}<button class="btn ghost sm" data-print="1">🖨️ طباعة</button></div></article>`;
+}
+
+function render() {
+  const inBranch = orders.filter(o => !branch || o.branch === branch);
+  $('tabs').innerHTML = Object.keys(STATUS).map(s => {
+    const n = inBranch.filter(o => o.status === s).length;
+    return `<button class="tab" role="tab" aria-selected="${s === tab}" data-tab="${s}">${STATUS[s]}<b>${n}</b></button>`;
+  }).join('');
+  const shown = inBranch.filter(o => o.status === tab);
+  $('list').innerHTML = shown.length ? shown.map(card).join('') : '<div class="empty">ما فيه طلبات هنا</div>';
+  const n = inBranch.filter(o => o.status === 'new').length;
+  document.title = (n ? `(${n}) ` : '') + 'لوحة الطلبات';
+  const bs = [...new Set(orders.map(o => o.branch))];
+  const cur = $('branch').value;
+  $('branch').innerHTML = '<option value="">كل الفروع</option>' + bs.map(b => `<option ${b === cur ? 'selected' : ''}>${esc(b)}</option>`).join('');
+}
+
+function onOrders(list) {
+  $('panelErr').textContent = '';
+  orders = list;
+  const ids = new Set(list.map(o => o.id));
+  if (seen && [...ids].some(i => !seen.has(i) && list.find(o => o.id === i).status === 'new')) beep();
+  seen = ids; render();
+}
+
+function start() {
+  $('loginForm').hidden = true; $('panel').hidden = false;
+  if (unsub) unsub();
+  unsub = Backend.subscribe(onOrders, e => { $('panelErr').textContent = Backend.explain(e); });
+}
+
+$('tabs').addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; render(); } });
+$('branch').addEventListener('change', e => { branch = e.target.value; render(); });
+$('list').addEventListener('click', async e => {
+  const s = e.target.closest('[data-set]');
+  if (s) {
+    s.disabled = true;
+    try { await Backend.setStatus(s.dataset.id, s.dataset.set); const o = orders.find(x => x.id === s.dataset.id); if (o) { o.status = s.dataset.set; render(); } }
+    catch (err) { $('panelErr').textContent = Backend.explain(err); s.disabled = false; }
+    return;
+  }
+  if (e.target.closest('[data-print]')) {
+    const c = e.target.closest('.card');
+    document.querySelectorAll('.card').forEach(x => x.classList.toggle('noprint', x !== c));
+    window.print(); document.querySelectorAll('.card').forEach(x => x.classList.remove('noprint'));
+    return;
+  }
+  const im = e.target.closest('[data-lb]');
+  if (im) { const d = document.createElement('div'); d.className = 'lb'; d.innerHTML = `<img src="${im.src}" alt="">`; d.onclick = () => d.remove(); document.body.appendChild(d); }
+});
+$('sound').addEventListener('click', () => {
+  soundOn = !soundOn; $('sound').setAttribute('aria-pressed', soundOn); $('sound').textContent = soundOn ? '🔔 الصوت' : '🔕 الصوت';
+  if (soundOn) beep();
+});
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('loginErr').textContent = '';
+  try { await Backend.login($('em').value.trim(), $('pw').value); } catch (err) { $('loginErr').textContent = Backend.explain(err); }
+});
+$('logout').addEventListener('click', () => Backend.logout());
+setInterval(() => { if (!$('panel').hidden) render(); }, 60000);
+
+if (Backend.mode === 'local') $('demoNote').hidden = false; else $('logout').hidden = false;
+Backend.onAuth(user => {
+  if (user) start();
+  else { if (unsub) { unsub(); unsub = null; } orders = []; seen = null; $('panel').hidden = true; $('loginForm').hidden = false; }
+});
+</script>
+</body>
+</html>
