@@ -1,0 +1,39 @@
+// Paste this in Firebase console > Firestore Database > Rules, then press Publish.
+// BEFORE publishing: replace the email below with the email of the store's login account.
+// Anyone can CREATE an order (customers are not logged in), but only the listed staff email can READ or update orders.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isStaff() {
+      return request.auth != null
+        && request.auth.token.email in ['PUT-THE-STORE-EMAIL-HERE@example.com'];
+    }
+
+    match /orders/{orderId} {
+      allow read: if isStaff();
+
+      // staff may only change the status field
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['new', 'preparing', 'done', 'cancelled'];
+
+      allow delete: if false;
+
+      allow create: if request.resource.data.keys().hasOnly(['number', 'createdAt', 'status', 'branch', 'name', 'phone', 'address', 'loc', 'items', 'total', 'saved', 'photo', 'consent'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.consent == true
+        && request.resource.data.number is string && request.resource.data.number.size() <= 12
+        && request.resource.data.branch is string && request.resource.data.branch.size() <= 40
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^9665[0-9]{8}$')
+        && request.resource.data.address is string && request.resource.data.address.size() > 0 && request.resource.data.address.size() <= 300
+        && request.resource.data.items is list && request.resource.data.items.size() >= 1 && request.resource.data.items.size() <= 60
+        && request.resource.data.total is number
+        && (request.resource.data.photo == null
+            || (request.resource.data.photo is string && request.resource.data.photo.size() < 700000));
+    }
+  }
+}

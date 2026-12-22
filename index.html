@@ -60,7 +60,7 @@ h1,h2,h3{text-wrap:balance}
 /* cards & inputs */
 .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
 .box>label,.lbl{display:block;font-weight:700;margin-bottom:6px}
-textarea,input[type=text],select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);font-size:16px} /* 16px stops iOS zooming into the field */
+textarea,input[type=text],input[type=tel],select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);font-size:16px} /* 16px stops iOS zooming into the field */
 textarea{min-height:80px;resize:vertical}
 textarea:focus,input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}
 .err{border-color:var(--warn)!important}
@@ -226,7 +226,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Arabic","Seg
 .box,.item,.citem,.steps li,.again,.ocard{border:0;border-radius:22px;box-shadow:var(--shadow)}
 .steps li{border-radius:18px}
 .again{background:var(--brand-l)}
-textarea,input[type=text],select{border:0;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:14px}
+textarea,input[type=text],input[type=tel],select{border:0;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:14px}
 textarea:focus,input:focus,select:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 25%,transparent)}
 .btn{border-radius:999px;font-weight:600}
 .btn.ghost{border:0;background:var(--brand-l)}
@@ -306,6 +306,9 @@ textarea:focus,input:focus,select:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
       <div class="box">
         <label for="cName">الاسم</label>
         <input type="text" id="cName" autocomplete="name">
+        <label for="cPhone" style="margin-top:10px">رقم الجوال</label>
+        <input type="tel" id="cPhone" inputmode="numeric" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right">
+        <p class="note" style="margin:4px 0 0">عشان نبلغك بحالة طلبك على واتساب.</p>
         <label for="cAddr" style="margin-top:10px">العنوان</label>
         <input type="text" id="cAddr" autocomplete="street-address" placeholder="الحي، الشارع، رقم المبنى">
         <div class="lbl" style="margin:12px 0 6px">موقع البيت</div>
@@ -317,12 +320,12 @@ textarea:focus,input:focus,select:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 
       <label class="consent" id="consentRow" hidden>
         <input type="checkbox" id="consent">
-        <span>أوافق على حفظ اسمي وعنواني وموقعي وصورة بيتي لتجهيز طلبي وتوصيله.
+        <span>أوافق على حفظ اسمي ورقم جوالي وعنواني وموقعي وصورة بيتي لتجهيز طلبي وتوصيله.
           <button class="link" type="button" data-act="privacy">التفاصيل</button></span>
       </label>
       <!-- STORE: review and edit this privacy text before going live with real customers -->
       <div class="privacy" id="privacy" hidden>
-        <b>وش نحفظ؟</b> اسمك وعنوانك وتفاصيل طلبك، وموقعك وصورة بيتك إذا أضفتهم.<br>
+        <b>وش نحفظ؟</b> اسمك ورقم جوالك وعنوانك وتفاصيل طلبك، وموقعك وصورة بيتك إذا أضفتهم.<br>
         <b>ليش؟</b> عشان نجهز طلبك ونوصله لك.<br>
         <b>مين يشوفها؟</b> موظفو الفرع اللي اخترته فقط.<br>
         <b>حذف بياناتك:</b> تواصل مع المتجر على الواتساب وراح نحذفها.
@@ -848,8 +851,8 @@ function locate() {
 }
 
 function wipeMyData() {
-  ['name', 'addr', 'branch', 'loc', 'last', 'photo'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
-  $('cName').value = ''; $('cAddr').value = ''; state.loc = null; state.photo = null;
+  ['name', 'addr', 'phone', 'branch', 'loc', 'last', 'photo'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  $('cName').value = ''; $('cPhone').value = ''; $('cAddr').value = ''; state.loc = null; state.photo = null;
   renderLoc(); renderPhoto(); renderAgain(); toast('تم مسح بياناتك من هذا الجهاز');
 }
 
@@ -913,6 +916,7 @@ function buildMessage(number) {
   return [
     `طلب جديد${number ? ' #' + number : ''} - فرع ${b.name}`,
     `الاسم: ${$('cName').value.trim()}`,
+    `الجوال: 0${normPhone($('cPhone').value).slice(3)}`,
     `العنوان: ${$('cAddr').value.trim()}`,
     ...(state.loc ? [`الموقع: ${mapsUrl(state.loc)}`] : []),
     '',
@@ -936,7 +940,7 @@ function buildOrder() {
   const { items, total, saved } = cartTotals();
   return {
     number: Backend.newNumber(), status: 'new', branch: branchObj().name,
-    name: $('cName').value.trim(), address: $('cAddr').value.trim(),
+    name: $('cName').value.trim(), phone: normPhone($('cPhone').value), address: $('cAddr').value.trim(),
     loc: state.loc ? { lat: +Number(state.loc.lat).toFixed(6), lng: +Number(state.loc.lng).toFixed(6), acc: state.loc.acc ? Math.round(state.loc.acc) : null } : null,
     items: items.map(([, i]) => ({ name: i.name, size: i.custom ? null : i.size, qty: i.qty, price: i.custom ? null : i.price, was: i.was || null, custom: !!i.custom, fallback: fallbackText(i) })),
     total: Math.round(total * 100) / 100, saved: Math.round(saved * 100) / 100,
@@ -961,18 +965,26 @@ function setSending(on) {
   b.textContent = on ? 'جاري إرسال الطلب...' : (Backend.mode === 'firebase' ? 'أرسل الطلب' : 'أرسل الطلب عبر واتساب');
 }
 
+// Saudi mobile numbers: accepts 05xxxxxxxx, 5xxxxxxxx, 9665xxxxxxxx, +9665xxxxxxxx (Arabic digits too). Returns 9665xxxxxxxx or ''
+function normPhone(v) {
+  const d = String(v || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^\d]/g, '');
+  const m = d.match(/^(?:966)?0?(5\d{8})$/);
+  return m ? '966' + m[1] : '';
+}
+
 async function sendOrder() {
   if (state.sending) return; // a second tap must not create a second order
   const name = $('cName'), addr = $('cAddr');
   let ok = true;
-  [name, addr].forEach(el => { const bad = !el.value.trim(); el.classList.toggle('err', bad); if (bad && ok) { el.focus(); ok = false; } });
+  const phone = $('cPhone');
+  [name, phone, addr].forEach(el => { const bad = el === phone ? !normPhone(el.value) : !el.value.trim(); el.classList.toggle('err', bad); if (bad && ok) { el.focus(); ok = false; if (el === phone) toast('اكتب رقم جوال سعودي صحيح مثل 05xxxxxxxx'); } });
   const needConsent = Backend.mode === 'firebase';
   $('consentRow').classList.remove('err');
   if (ok && needConsent && !$('consent').checked) { $('consentRow').classList.add('err'); toast('وافق على حفظ بياناتك عشان نكمل الطلب'); ok = false; }
   if (!ok || !cartTotals().count) return;
 
   state.sending = true; setSending(true);
-  store('name', name.value.trim()); store('addr', addr.value.trim());
+  store('name', name.value.trim()); store('addr', addr.value.trim()); store('phone', normPhone(phone.value));
   // open the WhatsApp tab right now, while the tap is fresh (phones block windows opened later); we fill it in once the order is saved
   let win = null;
   try { win = window.open('', '_blank'); } catch (e) {}
@@ -1135,7 +1147,7 @@ state.loc = loadLoc();
 $('consentRow').hidden = Backend.mode !== 'firebase';
 setSending(false);
 renderHero();
-$('cName').value = store('name'); $('cAddr').value = store('addr');
+$('cName').value = store('name'); $('cAddr').value = store('addr'); $('cPhone').value = store('phone') ? '0' + store('phone').slice(3) : '';
 renderChips(); renderAgain(); renderAll(); renderLoc(); renderPhoto();
 </script>
 </body>
