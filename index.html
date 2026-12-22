@@ -237,6 +237,23 @@ textarea:focus,input:focus,select:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 .sheet{border-radius:28px 28px 0 0;background:var(--bg)}
 .overlay{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .intro h2{font-size:1.35rem;font-weight:800}
+
+/* store rules: hours, coverage, fees, payment */
+.bstatus{margin:12px 2px 0;font-size:.85rem;color:var(--muted);line-height:1.8}
+.bstatus .pill{display:inline-block;padding:1px 10px;border-radius:99px;font-weight:700;margin-inline-end:6px}
+.bstatus .pill.open{background:var(--brand-l);color:var(--brand-d)}
+.bstatus .pill.shut{background:var(--warn-l);color:var(--warn)}
+.sums{margin:12px 0 2px;font-variant-numeric:tabular-nums}
+.sums div{display:flex;justify-content:space-between;padding:2px 0;color:var(--muted);font-size:.95rem}
+.sums .grand{color:var(--ink);font-weight:800;font-size:1.1rem;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.notice{border-radius:14px;padding:10px 12px;margin:8px 0;font-size:.9rem;line-height:1.6}
+.notice.bad{background:var(--warn-l);color:var(--warn)}
+.notice.good{background:var(--brand-l);color:var(--brand-d)}
+.prog{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin-top:6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width 300ms var(--ease-out)}
+.payopt{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);margin-bottom:6px;cursor:pointer}
+.payopt input{width:22px;height:22px;accent-color:var(--brand);flex:none}
+.payopt.on{background:var(--brand-l);font-weight:700}
 </style>
 </head>
 <body>
@@ -249,6 +266,7 @@ textarea:focus,input:focus,select:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
     </div>
     <div class="branch-label">اختر فرعك</div>
     <div class="branches" id="branches"></div>
+    <div class="bstatus" id="bstatus"></div>
   </div>
 
   <div id="again"></div>
@@ -282,7 +300,7 @@ textarea:focus,input:focus,select:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
     <div id="results"></div>
   </div>
 
-  <footer>هذا النموذج تجريبي لعرض الفكرة. الأسعار والمنتجات غير حقيقية.</footer>
+  <footer>هذا النموذج تجريبي لعرض الفكرة. الأسعار والمنتجات غير حقيقية.<br>نسجّل بدون اسمك ورقمك: ما تبحث عنه ومحتويات سلتك، لتحسين الخدمة.</footer>
 </div>
 
 <div class="bar" id="bar">
@@ -299,18 +317,24 @@ textarea:focus,input:focus,select:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
     <div id="cartPart">
       <div id="ctools" class="ctools"></div>
       <div id="cartItems"></div>
-      <div class="total"><span>الإجمالي التقريبي</span><span id="cartTotal"></span></div>
+      <div class="sums" id="sums"></div>
       <div class="save" id="cartSave"></div>
-      <p class="note">السعر النهائي يتأكد منه الفرع عند تجهيز الطلب، والدفع عند الاستلام.</p>
+      <div id="gates"></div>
+      <p class="note">السعر النهائي يتأكد منه الفرع عند تجهيز الطلب. الطلبات الخاصة تنضاف سعرها بعد التسعير.</p>
+
+      <div class="box">
+        <div class="lbl" style="margin:0 0 8px">طريقة الدفع</div>
+        <div id="pay"></div>
+      </div>
 
       <div class="box">
         <label for="cName">الاسم</label>
-        <input type="text" id="cName" autocomplete="name">
+        <input type="text" id="cName" autocomplete="name" maxlength="80">
         <label for="cPhone" style="margin-top:10px">رقم الجوال</label>
         <input type="tel" id="cPhone" inputmode="numeric" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right">
         <p class="note" style="margin:4px 0 0">عشان نبلغك بحالة طلبك على واتساب.</p>
         <label for="cAddr" style="margin-top:10px">العنوان</label>
-        <input type="text" id="cAddr" autocomplete="street-address" placeholder="الحي، الشارع، رقم المبنى">
+        <input type="text" id="cAddr" autocomplete="street-address" maxlength="300" placeholder="الحي، الشارع، رقم المبنى">
         <div class="lbl" style="margin:12px 0 6px">موقع البيت</div>
         <div id="loc"></div>
         <div class="lbl" style="margin:14px 0 6px">صورة البيت أو الباب</div>
@@ -327,7 +351,8 @@ textarea:focus,input:focus,select:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
       <div class="privacy" id="privacy" hidden>
         <b>وش نحفظ؟</b> اسمك ورقم جوالك وعنوانك وتفاصيل طلبك، وموقعك وصورة بيتك إذا أضفتهم.<br>
         <b>ليش؟</b> عشان نجهز طلبك ونوصله لك.<br>
-        <b>مين يشوفها؟</b> موظفو الفرع اللي اخترته فقط.<br>
+        <b>مين يشوفها؟</b> موظفو المتجر المخولون فقط.<br>
+        <b>وش نسجل بدون اسمك؟</b> محتويات السلة وكلمات البحث، لتحسين الخدمة ومعرفة وش ينقص العملاء.<br>
         <b>حذف بياناتك:</b> تواصل مع المتجر على الواتساب وراح نحذفها.
       </div>
 
@@ -356,9 +381,23 @@ const CONFIG = {
   brandColor: '#1f7a4d', // the store's main color
   demo: true,            // TEST MODE: lets ?phone=9665XXXXXXXX in the link override the branch numbers. Set to false for a real store!
   currency: 'ريال',
+  // ---- store rules (every number here is an example: the store decides its own) ----
+  minOrder: 50,            // minimum order value (before delivery)
+  deliveryFee: 10,         // delivery fee
+  freeDeliveryFrom: 150,   // delivery is free from this order value (0 = never free)
+  requireLocation: true,   // the customer must share location, so we can pick the branch and check the delivery area
+  allowClosedOrders: false,// false = no orders while the branch is closed
+  trackSessions: true,     // anonymous visit records for the store dashboard (what people search for, abandoned carts)
+  payments: [              // payment methods on delivery. To add one, add a line here (id: up to 20 letters, no spaces)
+    { id: 'cash', label: 'كاش عند الاستلام' },
+    { id: 'pos',  label: 'شبكة (مدى) عند الاستلام' }
+  ],
   branches: [
-    { id: 'shifa', name: 'الشفا', phone: '966500000000' }, // phone: country code + number, no + or 0
-    { id: 'badr',  name: 'بدر',   phone: '966500000000' }
+    // phone: country code + number, no + or 0.   lat/lng/radiusKm: branch position and delivery radius.   hours: [opens, closes] in Riyadh time ('24:00' = midnight).
+    // minOrder / deliveryFee / freeFrom can be set per branch to override the defaults above.
+    // lat/lng below are ROUGH example positions: the real store must replace them.
+    { id: 'shifa', name: 'الشفا', phone: '966500000000', lat: 24.5700, lng: 46.7100, radiusKm: 6, hours: ['08:00', '24:00'] },
+    { id: 'badr',  name: 'بدر',   phone: '966500000000', lat: 24.5400, lng: 46.6300, radiusKm: 6, hours: ['09:00', '01:00'] }
   ]
 };
 
@@ -468,7 +507,53 @@ const RAW = [
   P('مسحوق غسيل','3 كجم',25,'تنظيف ومنظفات',['غسيل']),
   P('معطر جو','300 مل',12,'تنظيف ومنظفات'),
   P('مناديل','5 علب',14,'تنظيف ومنظفات'),
-  P('أكياس نفايات','30 حبة',7,'تنظيف ومنظفات',['زبالة'])
+  P('أكياس نفايات','30 حبة',7,'تنظيف ومنظفات',['زبالة']),
+
+  // ---- the same things from other companies, so the customer has real alternatives ----
+  // (brand names are examples taken from the market: the store replaces this list with its own products and prices)
+  // dairy
+  P('لبنة نادك سادة','250 جم',4.75,'ألبان وبيض',['زبادي']),
+  P('لبنة الصافي سادة','250 جم',4.5,'ألبان وبيض',['زبادي'],['badr']),
+  P('قشطة نادك','170 جم',6,'ألبان وبيض',['كريمة','قشدة']),
+  P('قشطة المراعي','170 جم',6.75,'ألبان وبيض',['كريمة','قشدة']),
+  P('حليب الصافي طازج كامل الدسم','1 لتر',6.25,'ألبان وبيض'),
+  P('لبن المراعي','1 لتر',5.75,'ألبان وبيض',['رائب']),
+  P('زبادي المراعي طبيعي','170 جم',2.75,'ألبان وبيض',['لبن']),
+  P('زبادي الصافي طبيعي','170 جم',2.5,'ألبان وبيض',['لبن']),
+  P('جبنة نادك شرائح','200 جم',8.5,'ألبان وبيض',['جبن']),
+  P('جبنة بوك مثلثات','8 قطع',8,'ألبان وبيض',['جبن']),
+  P('زبدة نادك','200 جم',10.5,'ألبان وبيض',['سمن']),
+  P('زبدة لورباك','200 جم',15,'ألبان وبيض',['سمن']),
+  // drinks
+  P('عصير نادك برتقال','1 لتر',6.5,'مشروبات',['جوس']),
+  P('عصير نادك تفاح','1 لتر',6.5,'مشروبات',['جوس'],['shifa']),
+  P('مياه نوفا','12 × 330 مل',8.5,'مشروبات',['ماء','موية']),
+  P('مياه بيرين','12 × 330 مل',9,'مشروبات',['ماء','موية']),
+  P('مياه العين','12 × 330 مل',9,'مشروبات',['ماء','موية']),
+  P('مياه أكوافينا','6 × 1.5 لتر',9.5,'مشروبات',['ماء','موية']),
+  P('بيبسي','6 علب',14,'مشروبات',['مشروب غازي','كولا']),
+  P('كوكاكولا','6 علب',14.5,'مشروبات',['مشروب غازي','كولا'],['badr']),
+  P('سفن أب','6 علب',14,'مشروبات',['مشروب غازي']),
+  P('شاي ربيع','100 كيس',13,'مشروبات',['شاهي','شاي أحمر']),
+  P('شاي ليبتون','100 كيس',14,'مشروبات',['شاهي','شاي أحمر']),
+  P('شاي الكبوس','100 كيس',12,'مشروبات',['شاهي','شاي أحمر']),
+  P('نسكافيه كلاسيك','100 جم',21,'مشروبات',['قهوة']),
+  // pantry
+  P('تونة ريو ماري','3 علب',14,'معلبات',['سمك']),
+  P('زيت عافية','1.5 لتر',14.5,'معلبات',['زيت']),
+  P('زيت عافية ذرة','1.5 لتر',16,'معلبات',['زيت'],['badr']),
+  // rice, sugar, pasta
+  P('أرز أبو كاس بسمتي','5 كجم',44,'أرز وحبوب',['رز']),
+  P('أرز الوليمة بسمتي','5 كجم',42,'أرز وحبوب',['رز']),
+  P('أرز تيلدا بسمتي','5 كجم',52,'أرز وحبوب',['رز'],['shifa']),
+  P('سكر الأسرة','2 كجم',9.5,'أرز وحبوب'),
+  P('مكرونة بوريلا اسباغيتي','400 جم',5.5,'أرز وحبوب',['معكرونة','باستا']),
+  // cleaning
+  P('سائل غسيل صحون فيري','1 لتر',11,'تنظيف ومنظفات',['صابون','جلي']),
+  P('مسحوق غسيل تايد','3 كجم',29,'تنظيف ومنظفات',['غسيل']),
+  P('مسحوق غسيل أريال','3 كجم',30,'تنظيف ومنظفات',['غسيل']),
+  P('مناديل فاين','5 علب',15,'تنظيف ومنظفات'),
+  P('معطر جو إير ويك','300 مل',13,'تنظيف ومنظفات')
 ];
 
 // REAL PRODUCT PHOTOS. Put the pictures in an "images" folder next to index.html, then list them here:
@@ -584,8 +669,48 @@ function parseList(text) {
 }
 /* ---- UI ---- */
 
+/* ============ STORE RULES: hours, delivery area, fees ============ */
+const toMin = s => { const [a, b] = String(s).split(':').map(Number); return a * 60 + (b || 0); };
+function riyadhMinutes(d = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
+  return (Number(parts.find(x => x.type === 'hour').value) % 24) * 60 + Number(parts.find(x => x.type === 'minute').value);
+}
+function fmtTime(s) {
+  const m = toMin(s) % 1440, h = Math.floor(m / 60), mm = m % 60;
+  return `${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''} ${h < 12 ? 'ص' : 'م'}`;
+}
+// Is the branch open now (Riyadh time)? Handles branches that close after midnight.
+function hoursInfo(b, now = riyadhMinutes()) {
+  if (!b.hours) return { open: true, text: '' };
+  const o = toMin(b.hours[0]); let c = toMin(b.hours[1]); if (c <= o) c += 1440;
+  const n = (now < o && c > 1440) ? now + 1440 : now;
+  const open = n >= o && n < c;
+  return { open, text: open ? `مفتوح الآن • حتى ${fmtTime(b.hours[1])}` : `مغلق الآن • يفتح ${fmtTime(b.hours[0])}`, range: `${fmtTime(b.hours[0])} - ${fmtTime(b.hours[1])}` };
+}
+const bMin = b => (b.minOrder != null ? b.minOrder : CONFIG.minOrder) || 0;
+const bFee = b => (b.deliveryFee != null ? b.deliveryFee : CONFIG.deliveryFee) || 0;
+const bFree = b => (b.freeFrom != null ? b.freeFrom : CONFIG.freeDeliveryFrom) || 0;
+const feeFor = (b, subtotal) => (bFree(b) > 0 && subtotal >= bFree(b)) ? 0 : bFee(b);
+
+// distance in km between two points on earth (haversine)
+function kmBetween(a, b) {
+  const R = 6371, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const coverageOn = () => CONFIG.branches.every(b => isFinite(b.lat) && isFinite(b.lng) && b.radiusKm > 0);
+// Which branch delivers to this location? { ok, best:{b,d}, nearest:{b,d} }
+function coverage(loc) {
+  if (!loc || !coverageOn()) return null;
+  const list = CONFIG.branches.map(b => ({ b, d: kmBetween(loc, b) })).sort((x, y) => x.d - y.d);
+  const inside = list.filter(x => x.d <= x.b.radiusKm);
+  return { ok: inside.length > 0, best: inside[0] || null, nearest: list[0] };
+}
+const payLabel = id => (CONFIG.payments.find(x => x.id === id) || CONFIG.payments[0]).label;
+
 /* ============ STATE ============ */
-const state = { branch: CONFIG.branches[0].id, groups: [], sort: 'best', cart: {}, selectMode: false, sel: new Set(), confirmClear: false, loc: null, photo: null, done: null, sending: false };
+const state = { branch: CONFIG.branches[0].id, groups: [], sort: 'best', cart: {}, selectMode: false, sel: new Set(), confirmClear: false, loc: null, photo: null, done: null, sending: false, pay: '' };
 let lastSearched = ''; // the text of the last search, so we never search the same text twice
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -637,6 +762,7 @@ function renderHero() {
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = CONFIG.brandColor;
   document.title = CONFIG.storeName + ' - اطلب مقاضيك';
   // so you can see at a glance that test numbers are active (only the last 4 digits are shown)
+  $('demoTag').hidden = !CONFIG.demo;
   if (testPhone) $('demoTag').textContent = 'تجربة • الطلبات لرقم ‎••' + testPhone.slice(-4);
 }
 
@@ -729,10 +855,34 @@ function renderResults(animate) {
 /* ----- cart ----- */
 function cartTotals() {
   const items = Object.entries(state.cart);
+  const c2 = n => Math.round(n * 100) / 100; // work in exact cents: 3.4 x 2 + 11.1 x 3 must really be 40.1
   const count = items.reduce((s, [, i]) => s + i.qty, 0);
-  const total = items.reduce((s, [, i]) => s + (i.price || 0) * i.qty, 0);
-  const saved = items.reduce((s, [, i]) => s + (i.was ? (i.was - i.price) * i.qty : 0), 0);
-  return { items, count, total, saved };
+  const total = c2(items.reduce((s, [, i]) => s + Math.round((i.price || 0) * 100) * i.qty, 0) / 100);
+  const saved = c2(items.reduce((s, [, i]) => s + (i.was ? Math.round((i.was - i.price) * 100) * i.qty : 0), 0) / 100);
+  const fee = count ? feeFor(branchObj(), total) : 0;
+  return { items, count, total, saved, fee, grand: c2(total + fee) };
+}
+
+// Things that stop the order right now. The first one is shown to the customer.
+function blockers() {
+  const out = [], b = branchObj(), { total, count } = cartTotals();
+  if (!count) return out;
+  if (!CONFIG.allowClosedOrders && !hoursInfo(b).open) out.push({ key: 'closed', msg: `فرع ${b.name} مغلق الآن. ${hoursInfo(b).text.replace('مغلق الآن • ', '')}` });
+  if (cartTotals().items.length > 60) out.push({ key: 'too_many', msg: 'السلة فيها منتجات كثيرة (أكثر من 60). قسّم الطلب على طلبين' });
+  if (total < bMin(b)) out.push({ key: 'min_order', msg: `الحد الأدنى للطلب ${money(bMin(b))}، باقي ${money(bMin(b) - total)}` });
+  if (coverageOn() && CONFIG.requireLocation && !state.loc) out.push({ key: 'no_location', msg: 'حدد موقعك عشان نختار لك الفرع ونتأكد إن عنوانك داخل نطاق التوصيل' });
+  const cov = coverage(state.loc);
+  if (cov && !cov.ok) out.push({ key: 'out_of_coverage', msg: `موقعك خارج نطاق التوصيل. أقرب فرع (${cov.nearest.b.name}) يبعد ${cov.nearest.d.toFixed(1)} كم ويوصل لين ${cov.nearest.b.radiusKm} كم` });
+  return out;
+}
+
+// If the location belongs to another branch, switch to it. Returns true when it switched.
+function applyCoverage(announce) {
+  const cov = coverage(state.loc);
+  if (!cov || !cov.ok || cov.best.b.id === state.branch) return false;
+  if (announce) toast(`اخترنا لك فرع ${cov.best.b.name} (الأقرب لموقعك: ${cov.best.d.toFixed(1)} كم)`);
+  changeBranch(cov.best.b.id); // (if items are missing in that branch, its own message replaces the one above)
+  return true;
 }
 
 // Possible replacements for a product: same section, in stock here, most similar first
@@ -800,11 +950,43 @@ function renderCart(pop) {
   $('bar').classList.toggle('show', count > 0 && !state.done);
   $('barCount').textContent = `🧺 عرض السلة (${count})`;
   $('barTotal').textContent = money(total);
-  $('cartTotal').textContent = money(total);
+  renderSums(); renderGates(); renderPay();
   $('cartSave').textContent = saved > 0 ? `وفّرت ${money(saved)} 🎉` : '';
   $('cartItems').innerHTML = items.length ? items.map(cartItemHtml).join('') : '<p class="empty"><span class="big">🧺</span>السلة فاضية</p>';
-  renderCtools();
+  renderCtools(); trackCart(); saveCart();
   if (pop) { const b = $('barBtn'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+}
+
+function renderSums() {
+  const { count, total, fee, grand } = cartTotals();
+  $('sums').innerHTML = !count ? '' : `<div><span>المجموع</span><span>${money(total)}</span></div>
+    <div><span>التوصيل</span><span>${fee ? money(fee) : 'مجاني'}</span></div>
+    <div class="grand"><span>الإجمالي التقريبي</span><span id="cartTotal">${money(grand)}</span></div>`;
+}
+
+function renderGates() {
+  const b = branchObj(), { count, total } = cartTotals(), bl = blockers();
+  let html = bl.map(x => `<div class="notice bad" role="alert">⚠️ ${esc(x.msg)}</div>`).join('');
+  const cov = coverage(state.loc);
+  if (cov && cov.ok) html += `<div class="notice good">📍 داخل نطاق توصيل فرع ${esc(cov.best.b.name)} (${cov.best.d.toFixed(1)} كم)</div>`;
+  if (count && bFree(b) > 0 && bFee(b) > 0) {
+    html += total >= bFree(b)
+      ? '<div class="notice good">🎉 توصيلك مجاني</div>'
+      : `<div class="notice good">باقي ${esc(money(bFree(b) - total))} للتوصيل المجاني<div class="prog"><i style="width:${Math.min(100, Math.round(total / bFree(b) * 100))}%"></i></div></div>`;
+  }
+  $('gates').innerHTML = html;
+}
+
+function renderPay() {
+  if (!CONFIG.payments.some(x => x.id === state.pay)) state.pay = CONFIG.payments[0].id;
+  $('pay').innerHTML = CONFIG.payments.map(x => `<label class="payopt ${x.id === state.pay ? 'on' : ''}"><input type="radio" name="pay" value="${esc(x.id)}" ${x.id === state.pay ? 'checked' : ''}>${esc(x.label)}</label>`).join('');
+}
+
+function renderBranchStatus() {
+  const b = branchObj(), h = hoursInfo(b);
+  const parts = [`التوصيل ${bFee(b) ? money(bFee(b)) : 'مجاني'}`, `الحد الأدنى ${money(bMin(b))}`];
+  if (bFree(b) > 0 && bFee(b) > 0) parts.push(`مجاني من ${money(bFree(b))}`);
+  $('bstatus').innerHTML = (b.hours ? `<span class="pill ${h.open ? 'open' : 'shut'}">${esc(h.text)}</span>` : '') + esc(parts.join(' • '));
 }
 
 function renderLoc() {
@@ -812,15 +994,17 @@ function renderLoc() {
   $('loc').innerHTML = l
     ? `<div class="locok">📍 موقعك محدد${l.acc ? ` (الدقة التقريبية ${Math.round(l.acc)} متر)` : ''}</div>
        ${l.acc > 200 ? '<p class="note">الدقة منخفضة، اكتب العنوان بوضوح.</p>' : ''}
+       ${(!l.t || Date.now() - l.t > 3600000) ? '<p class="note" style="color:var(--warn);font-weight:700">⚠️ هذا موقع محفوظ من قبل. إذا أنت في مكان ثاني اضغط «تحديث».</p>' : ''}
        <div class="ctools" style="margin:8px 0 0"><a class="tbtn" href="${esc(mapsUrl(l))}" target="_blank" rel="noopener">🗺️ افتح الخريطة</a>
        <button class="tbtn" data-act="locate">تحديث</button><button class="tbtn" data-act="unlocate">إزالة</button></div>`
-    : `<button class="btn ghost block" data-act="locate">📍 حدد موقعي (اختياري)</button><p class="note">يساعد السائق يوصلك أسرع.</p>`;
+    : `<button class="btn ghost block" data-act="locate">📍 حدد موقعي${coverageOn() && CONFIG.requireLocation ? ' (مطلوب)' : ' (اختياري)'}</button><p class="note">${coverageOn() ? 'نختار منه الفرع الأقرب ونتأكد إن عنوانك داخل نطاق التوصيل.' : 'يساعد السائق يوصلك أسرع.'}</p>`;
 }
 
-function renderAll() { renderBranches(); renderResults(); renderCart(); }
+function renderAll() { renderBranches(); renderBranchStatus(); renderResults(); renderCart(); }
 
 function openCart() {
   renderCart(); renderLoc(); renderPhoto();
+  if (cartTotals().count && TRACK.data && TRACK.data.stage === 'cart') track({ stage: 'checkout' });
   const o = $('overlay');
   o.classList.add('open'); o.setAttribute('aria-hidden', 'false');
   document.body.classList.add('lock');
@@ -831,7 +1015,7 @@ function closeCart() {
   o.classList.remove('open'); o.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('lock');
   state.selectMode = false; state.sel.clear(); state.confirmClear = false;
-  if (state.done) { state.cart = {}; state.done = null; renderResults(); renderCart(); }
+  if (state.done) { state.cart = {}; state.done = null; trackReset(); renderResults(); renderCart(); }
 }
 
 /* ============ LOCATION ============ */
@@ -842,8 +1026,12 @@ function locate() {
   const b = document.querySelector('#loc [data-act=locate]');
   if (b) { b.disabled = true; b.textContent = 'جاري تحديد موقعك...'; }
   navigator.geolocation.getCurrentPosition(pos => {
-    state.loc = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy };
-    store('loc', JSON.stringify(state.loc)); renderLoc(); toast('تم تحديد موقعك ✓');
+    state.loc = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy, t: Date.now() };
+    store('loc', JSON.stringify(state.loc)); renderLoc();
+    const cov = coverage(state.loc);
+    if (cov && !cov.ok) toast('موقعك خارج نطاق التوصيل');
+    else if (!applyCoverage(true)) toast('تم تحديد موقعك ✓');
+    renderCart(); renderBranchStatus();
   }, err => {
     renderLoc();
     toast(err && err.code === 1 ? 'ما قدرنا نحدد موقعك. اسمح للموقع من إعدادات المتصفح وجرب مرة ثانية' : 'تعذر تحديد موقعك، تأكد من تشغيل الموقع في جوالك');
@@ -851,9 +1039,9 @@ function locate() {
 }
 
 function wipeMyData() {
-  ['name', 'addr', 'phone', 'branch', 'loc', 'last', 'photo'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  ['name', 'addr', 'phone', 'branch', 'loc', 'last', 'photo', 'pay'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   $('cName').value = ''; $('cPhone').value = ''; $('cAddr').value = ''; state.loc = null; state.photo = null;
-  renderLoc(); renderPhoto(); renderAgain(); toast('تم مسح بياناتك من هذا الجهاز');
+  renderLoc(); renderPhoto(); renderAgain(); renderCart(); toast('تم مسح بياناتك من هذا الجهاز');
 }
 
 /* ============ ACTIONS ============ */
@@ -861,6 +1049,7 @@ function wipeMyData() {
 function doSearch(text, scroll) {
   lastSearched = text.trim();
   state.groups = parseList(text);
+  trackSearch(text, state.groups);
   renderResults(true);
   if (scroll && state.groups.length) $('out').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
 }
@@ -874,7 +1063,7 @@ function changeQty(key, delta) {
     if (!p || delta < 0 || !inStock(p)) return;
     state.cart[k] = newItem(p);
   }
-  state.cart[k].qty += delta;
+  state.cart[k].qty = Math.min(99, state.cart[k].qty + delta);
   if (state.cart[k].qty <= 0) { delete state.cart[k]; state.sel.delete(k); }
   renderResults(); renderCart(delta > 0);
   if (!cartTotals().count) closeCart();
@@ -906,24 +1095,27 @@ function fallbackText(i) {
   return t + '، وإذا ما توفر أي بديل احذفوه';
 }
 
-function buildMessage(number) {
-  const { items, total, saved } = cartTotals();
+function buildMessage(number, compact) {
+  const { items, total, saved, fee, grand } = cartTotals();
   const b = branchObj();
   const lines = items.flatMap(([, i], n) => [
     i.custom ? `${n + 1}. ${i.name} (طلب خاص) × ${i.qty}` : `${n + 1}. ${label(i)} × ${i.qty} = ${money(i.price * i.qty)}${i.was ? ' (عرض)' : ''}`,
-    `   ↳ إذا ما توفر: ${fallbackText(i)}`
+    ...(compact ? [] : [`   ↳ إذا ما توفر: ${fallbackText(i)}`])
   ]);
   return [
     `طلب جديد${number ? ' #' + number : ''} - فرع ${b.name}`,
     `الاسم: ${$('cName').value.trim()}`,
     `الجوال: 0${normPhone($('cPhone').value).slice(3)}`,
     `العنوان: ${$('cAddr').value.trim()}`,
+    `الدفع: ${payLabel(state.pay)}`,
     ...(state.loc ? [`الموقع: ${mapsUrl(state.loc)}`] : []),
     '',
     'الطلبات:',
     ...lines,
     '',
-    `الإجمالي التقريبي: ${money(total)}`,
+    `المجموع: ${money(total)}`,
+    `التوصيل: ${fee ? money(fee) : 'مجاني'}`,
+    `الإجمالي التقريبي: ${money(grand)}`,
     ...(saved > 0 ? [`(شامل خصم العروض: ${money(saved)})`] : [])
   ].join('\n');
 }
@@ -937,25 +1129,28 @@ function saveLast() {
 
 // The order as it is saved in the database (every field here must also be allowed in firestore.rules)
 function buildOrder() {
-  const { items, total, saved } = cartTotals();
+  const { items, total, saved, fee, grand } = cartTotals();
+  const altOf = id => ({ name: PRODUCTS[id].name, size: PRODUCTS[id].size, price: priceNow(PRODUCTS[id]) });
   return {
     number: Backend.newNumber(), status: 'new', branch: branchObj().name,
     name: $('cName').value.trim(), phone: normPhone($('cPhone').value), address: $('cAddr').value.trim(),
     loc: state.loc ? { lat: +Number(state.loc.lat).toFixed(6), lng: +Number(state.loc.lng).toFixed(6), acc: state.loc.acc ? Math.round(state.loc.acc) : null } : null,
-    items: items.map(([, i]) => ({ name: i.name, size: i.custom ? null : i.size, qty: i.qty, price: i.custom ? null : i.price, was: i.was || null, custom: !!i.custom, fallback: fallbackText(i) })),
-    total: Math.round(total * 100) / 100, saved: Math.round(saved * 100) / 100,
+    items: items.map(([, i]) => ({ name: i.name, size: i.custom ? null : i.size, qty: i.qty, price: i.custom ? null : i.price, was: i.was || null, custom: !!i.custom, fallback: fallbackText(i),
+      alts: (i.custom || i.mode !== 'sub') ? [] : [i.alt1, i.alt2, i.alt3].filter(x => x != null).map(altOf) })),
+    subtotal: Math.round(total * 100) / 100, deliveryFee: fee, total: Math.round(grand * 100) / 100, saved: Math.round(saved * 100) / 100, payment: state.pay,
     photo: state.photo || null, consent: Backend.mode === 'firebase'
   };
 }
 
 // When the order is saved online the WhatsApp message is short: the branch reads the details in its dashboard
 function shortMessage(number) {
-  const { count, total } = cartTotals();
+  const { count, grand } = cartTotals();
   return [
     `طلب جديد #${number} - فرع ${branchObj().name}`,
     `الاسم: ${$('cName').value.trim()}`,
     `عدد المنتجات: ${count}`,
-    `الإجمالي التقريبي: ${money(total)}`,
+    `الدفع: ${payLabel(state.pay)}`,
+    `الإجمالي التقريبي: ${money(grand)}`,
     'التفاصيل الكاملة في لوحة الطلبات.'
   ].join('\n');
 }
@@ -974,6 +1169,13 @@ function normPhone(v) {
 
 async function sendOrder() {
   if (state.sending) return; // a second tap must not create a second order
+  if (applyCoverage(false)) { toast('غيّرنا الفرع حسب موقعك. راجع سلتك وأرسل مرة ثانية'); renderCart(); return; }
+  const stop = blockers()[0];
+  if (stop) {
+    toast(stop.msg, null, null, 4500); track({ stage: 'blocked', blocker: stop.key }, true);
+    const g = $('gates'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    return;
+  }
   const name = $('cName'), addr = $('cAddr');
   let ok = true;
   const phone = $('cPhone');
@@ -984,21 +1186,31 @@ async function sendOrder() {
   if (!ok || !cartTotals().count) return;
 
   state.sending = true; setSending(true);
-  store('name', name.value.trim()); store('addr', addr.value.trim()); store('phone', normPhone(phone.value));
-  // open the WhatsApp tab right now, while the tap is fresh (phones block windows opened later); we fill it in once the order is saved
   let win = null;
-  try { win = window.open('', '_blank'); } catch (e) {}
-  const order = buildOrder();
-  let saved = null;
-  try { saved = await Backend.saveOrder(order); } catch (e) { console.error(e); }
-  const text = saved && Backend.mode === 'firebase' ? shortMessage(order.number) : buildMessage(saved ? order.number : null);
-  const url = `https://wa.me/${branchObj().phone}?text=${encodeURIComponent(text)}`;
-  let opened = false;
-  if (win) { try { win.location.href = url; opened = true; } catch (e) {} }
-  saveLast(); renderAgain();
-  state.done = { number: saved ? order.number : null, url, saved: !!saved, opened };
-  state.sending = false; setSending(false);
-  if (!saved && Backend.mode === 'firebase') toast('ما قدرنا نحفظ الطلب أونلاين، فأرسلناه بالواتساب كامل');
+  try {
+    store('name', name.value.trim()); store('addr', addr.value.trim()); store('phone', normPhone(phone.value)); store('pay', state.pay);
+    // open the WhatsApp tab right now, while the tap is fresh (phones block windows opened later); we fill it in once the order is saved
+    try { win = window.open('', '_blank'); } catch (e) {}
+    const order = buildOrder();
+    let saved = null;
+    // never wait forever on a weak connection: after 12 seconds we send the full message on WhatsApp instead
+    try { saved = await Promise.race([Backend.saveOrder(order), new Promise(r => setTimeout(() => r(null), 12000))]); } catch (e) { console.error(e); }
+    if (saved && saved.number) order.number = saved.number; // the database may have picked another number if ours was taken
+    let text = saved && Backend.mode === 'firebase' ? shortMessage(order.number) : buildMessage(saved ? order.number : null);
+    if (encodeURIComponent(text).length > 4500) text = buildMessage(saved ? order.number : null, true); // very long carts: drop the "if unavailable" lines
+    const url = `https://wa.me/${branchObj().phone}?text=${encodeURIComponent(text)}`;
+    let opened = false;
+    if (win) { try { win.location.href = url; opened = true; } catch (e) {} }
+    saveLast(); renderAgain();
+    track({ stage: 'ordered', orderNumber: saved ? String(order.number) : null }, true);
+    state.done = { number: saved ? order.number : null, url, saved: !!saved, opened };
+    if (!saved && Backend.mode === 'firebase') toast('ما قدرنا نحفظ الطلب أونلاين، فأرسلناه بالواتساب كامل');
+  } catch (e) {
+    console.error(e); try { if (win) win.close(); } catch (x) {}
+    toast('صار خطأ، جرب مرة ثانية');
+  } finally {
+    state.sending = false; setSending(false);
+  }
   renderCart();
 }
 
@@ -1061,13 +1273,15 @@ function orderAgain() {
 function changeBranch(id) {
   state.branch = id; store('branch', id);
   // drop items that are not here, and refresh offer prices and replacements for the rest
+  const dropped = [];
   Object.entries(state.cart).forEach(([k, i]) => {
     if (i.custom) return;
     const p = PRODUCTS[i.id];
-    if (!inStock(p)) { delete state.cart[k]; state.sel.delete(k); return; }
+    if (!inStock(p)) { dropped.push(label(p)); delete state.cart[k]; state.sel.delete(k); return; }
     i.price = priceNow(p); i.was = wasNow(p); normAlts(i);
   });
-  renderAll();
+  renderAll(); if (TRACK.id) track({ branch: branchObj().name });
+  if (dropped.length) toast(`غير متوفر في فرع ${branchObj().name} وانحذف من سلتك: ${dropped.join('، ')}`, null, null, 6000);
 }
 
 document.addEventListener('click', e => {
@@ -1093,7 +1307,7 @@ document.addEventListener('click', e => {
   else if (act === 'clearNo') { state.confirmClear = false; renderCtools(); }
   else if (act === 'clearYes') removeKeys(Object.keys(state.cart));
   else if (act === 'locate') locate();
-  else if (act === 'unlocate') { state.loc = null; store('loc', ''); renderLoc(); }
+  else if (act === 'unlocate') { state.loc = null; store('loc', ''); renderLoc(); renderCart(); }
   else if (act === 'photoPick') $('photoFile').click();
   else if (act === 'photoClear') { state.photo = null; store('photo', ''); renderPhoto(); }
   else if (act === 'privacy') { const p = $('privacy'); p.hidden = !p.hidden; }
@@ -1106,6 +1320,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t && t.name === 'pay') { state.pay = t.value; store('pay', t.value); renderPay(); return; }
   if (t.dataset && t.dataset.act === 'alt') {
     const i = state.cart[t.dataset.k]; if (!i) return;
     i['alt' + t.dataset.n] = t.value === '' ? null : Number(t.value);
@@ -1139,16 +1354,77 @@ $('list').addEventListener('blur', () => {
   if (t && t !== lastSearched) doSearch(t, false);
 });
 
+// Keep the cart if the phone reloads the page (iOS often does this while the person is in WhatsApp or the maps)
+function saveCart() { try { sessionStorage.setItem('cart', state.done ? '{}' : JSON.stringify(state.cart)); } catch (e) {} }
+function restoreCart() {
+  try {
+    const c = JSON.parse(sessionStorage.getItem('cart') || '{}');
+    Object.entries(c).forEach(([k, i]) => {
+      if (!i || typeof i !== 'object' || !(i.qty >= 1) || i.qty > 99) return;
+      if (i.custom) { if (typeof i.name === 'string') state.cart[k] = { name: i.name.slice(0, 60), price: 0, qty: i.qty, custom: true, mode: 'sub' }; return; }
+      const p = PRODUCTS[Number(k)];
+      if (!p || i.id !== p.id || !inStock(p)) return;
+      state.cart[k] = { ...newItem(p), qty: i.qty, mode: i.mode === 'sub' ? 'sub' : 'del', alt1: i.alt1, alt2: i.alt2, alt3: i.alt3 };
+      normAlts(state.cart[k]);
+    });
+  } catch (e) {}
+}
+
+/* ============ ANONYMOUS VISIT RECORD (for the store dashboard) ============ */
+// No name, no phone: only what is in the cart, what was searched, and where the visit stopped.
+// It is written rarely (8 s after the last change, at most 25 times per visit) to stay inside the free quota.
+const TRACK = { id: '', data: null, timer: 0, writes: 0, dirty: false, searches: [], missing: [] };
+const trackText = (arr, max) => { let s = arr.join(' | '); while (s.length > max && arr.length) { arr.shift(); s = arr.join(' | '); } return s; };
+function trackReset() { clearTimeout(TRACK.timer); Object.assign(TRACK, { id: '', data: null, timer: 0, writes: 0, dirty: false, searches: [], missing: [] }); try { sessionStorage.removeItem('sid'); sessionStorage.removeItem('sidAt'); } catch (e) {} }
+function trackFlush() {
+  clearTimeout(TRACK.timer); TRACK.timer = 0;
+  if (!TRACK.data || !TRACK.dirty || (TRACK.writes >= 25 && TRACK.data.stage !== 'ordered')) return;
+  TRACK.dirty = false; TRACK.writes++;
+  try { Promise.resolve(Backend.saveSession(TRACK.id, TRACK.data)).catch(() => {}); } catch (e) {}
+}
+function track(patch, now) {
+  if (!CONFIG.trackSessions || typeof Backend.saveSession !== 'function') return;
+  if (!TRACK.id) {
+    let sid = ''; try { sid = sessionStorage.getItem('sid') || ''; } catch (e) {}
+    if (!/^[a-z0-9]{12,24}$/.test(sid)) { sid = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); try { sessionStorage.setItem('sid', sid); } catch (e) {} }
+    TRACK.id = sid;
+    let st = 0; try { st = +sessionStorage.getItem('sidAt') || 0; if (!st) { st = Date.now(); sessionStorage.setItem('sidAt', String(st)); } } catch (e) { st = Date.now(); }
+    TRACK.data = { sid, startedAt: st, branch: branchObj().name, stage: 'browse', count: 0, total: 0, itemsText: '', searches: '', missing: '', blocker: null, orderNumber: null };
+  }
+  Object.assign(TRACK.data, patch); TRACK.dirty = true;
+  if (now) trackFlush(); else if (!TRACK.timer) TRACK.timer = setTimeout(trackFlush, 8000);
+}
+// called whenever the cart changes
+function trackCart() {
+  const { items, count, grand } = cartTotals();
+  if (!count && !TRACK.id) return;
+  if (TRACK.data && TRACK.data.stage === 'ordered') return;
+  const cur = TRACK.data ? TRACK.data.stage : 'browse';
+  const stage = !count ? 'browse' : (cur === 'browse' ? 'cart' : cur);
+  track({ branch: branchObj().name, stage, count, total: Math.round(grand * 100) / 100, itemsText: items.map(([, i]) => `${i.name} ${i.custom ? '(خاص)' : i.size} ×${i.qty}`).join('، ').slice(0, 600), blocker: stage === 'blocked' ? TRACK.data.blocker : null });
+}
+function trackSearch(text, groups) {
+  const t = text.trim().slice(0, 60); if (!t || TRACK.searches[TRACK.searches.length - 1] === t) return;
+  TRACK.searches.push(t);
+  groups.forEach(g => { if (!search(g.terms).length) TRACK.missing.push(g.label.slice(0, 30)); });
+  track({ searches: trackText(TRACK.searches, 300), missing: trackText(TRACK.missing, 300) });
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') trackFlush(); });
+
 /* ============ START ============ */
 const savedBranch = store('branch');
 if (CONFIG.branches.some(b => b.id === savedBranch)) state.branch = savedBranch;
 state.loc = loadLoc();
+{ const sp = store('pay'); if (CONFIG.payments.some(x => x.id === sp)) state.pay = sp; }
+{ const cov = coverage(state.loc); if (cov && cov.ok) state.branch = cov.best.b.id; } // the saved location decides the branch
 { const sp = store('photo'); if (/^data:image\/jpeg;base64,/.test(sp)) state.photo = sp; }
 $('consentRow').hidden = Backend.mode !== 'firebase';
 setSending(false);
+restoreCart();
 renderHero();
 $('cName').value = store('name'); $('cAddr').value = store('addr'); $('cPhone').value = store('phone') ? '0' + store('phone').slice(3) : '';
 renderChips(); renderAgain(); renderAll(); renderLoc(); renderPhoto();
+setInterval(() => { renderBranchStatus(); if ($('overlay').classList.contains('open') && !state.done) renderGates(); }, 60000); // opening hours change while the page is open
 </script>
 </body>
 </html>

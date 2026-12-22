@@ -1,6 +1,6 @@
-/* backend.js: where orders are saved.
+/* backend.js: where orders and visits are saved.
 
-   DEMO MODE (FIREBASE_CONFIG = null): orders are kept inside this browser only.
+   DEMO MODE (FIREBASE_CONFIG = null): everything is kept inside this browser only.
    Good for trying the pages. The store will NOT see orders made on a customer's phone.
 
    REAL MODE: paste your Firebase web config below (Firebase console > Project settings > Your apps > Web app).
@@ -24,19 +24,20 @@ const FIREBASE_CONFIG = {
 const Backend = (() => {
   const FB_VERSION = '10.14.1';
   const real = !!FIREBASE_CONFIG;
-  // letters and digits that cannot be confused (no 0/O, 1/I), easy to read out loud
-  const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-  function newNumber() {
-    const a = new Uint32Array(5);
+  // Order numbers are short and easy to say on the phone: 4 digits (5 if the 4-digit ones are used up)
+  function newNumber(len = 4) {
+    const a = new Uint32Array(1);
     crypto.getRandomValues(a);
-    return [...a].map(n => ALPHABET[n % ALPHABET.length]).join('');
+    const lo = Math.pow(10, len - 1), span = 9 * lo;
+    return String(lo + (a[0] % span));
   }
 
   /* ---------------- demo mode: this browser only ---------------- */
-  const KEY = 'orders_v1';
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
-  const write = list => { try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch (e) { return false; } };
+  const KEY = 'orders_v1', SKEY = 'sessions_v1';
+  const readKey = k => { try { return JSON.parse(localStorage.getItem(k) || (k === SKEY ? '{}' : '[]')); } catch (e) { return k === SKEY ? {} : []; } };
+  const writeKey = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  const read = () => readKey(KEY), write = l => writeKey(KEY, l);
 
   const local = {
     async saveOrder(order) {
@@ -56,9 +57,32 @@ const Backend = (() => {
       const t = setInterval(tick, 1200);
       return () => clearInterval(t);
     },
-    async setStatus(id, status) {
+    async updateOrder(id, patch) {
       const list = read(); const o = list.find(x => x.id === id);
-      if (o) { o.status = status; write(list); }
+      if (o) { Object.assign(o, patch); write(list); }
+    },
+    async saveSession(sid, data) {
+      const all = readKey(SKEY);
+      all[sid] = { ...(all[sid] || {}), ...data, sid, updatedAt: Date.now() };
+      const keep = Object.entries(all).sort((a, b) => b[1].updatedAt - a[1].updatedAt).slice(0, 100);
+      writeKey(SKEY, Object.fromEntries(keep));
+    },
+    subscribeSessions(cb) {
+      let last = null;
+      const tick = () => { const s = localStorage.getItem(SKEY) || '{}'; if (s !== last) { last = s; cb(Object.values(readKey(SKEY)).map(x => ({ ...x, id: x.sid }))); } };
+      tick();
+      const t = setInterval(tick, 1500);
+      return () => clearInterval(t);
+    },
+    // Delete orders older than `days` days and old visits. Returns how many were removed.
+    async purge(days) {
+      const cut = Date.now() - days * 86400000;
+      const list = read(), keep = list.filter(o => o.createdAt >= cut);
+      write(keep);
+      const all = readKey(SKEY), sc = Date.now() - 3 * 86400000; let s = 0;
+      Object.keys(all).forEach(k => { if (all[k].updatedAt < sc) { delete all[k]; s++; } });
+      writeKey(SKEY, all);
+      return { orders: list.length - keep.length, sessions: s };
     },
     onAuth(cb) { setTimeout(() => cb({ email: 'demo' }), 0); return () => {}; },
     async login() {},
@@ -79,29 +103,76 @@ const Backend = (() => {
       const a = app.initializeApp(FIREBASE_CONFIG);
       return { fs, auth, db: fs.getFirestore(a), au: auth.getAuth(a) };
     })();
+    modules.p.catch(() => { modules.p = null; }); // a failed download must not be remembered: the next try starts again
     return modules.p;
   }
 
-  const toOrder = (id, d) => ({ ...d, id, createdAt: d.createdAt && d.createdAt.toMillis ? d.createdAt.toMillis() : Date.now() });
+  const ms = v => v && v.toMillis ? v.toMillis() : (typeof v === 'number' ? v : Date.now());
+  const toOrder = (id, d) => ({ ...d, id, createdAt: ms(d.createdAt) });
+  const toSession = (id, d) => ({ ...d, id, updatedAt: ms(d.updatedAt) });
 
   const firebase = {
+    // The order number is also the document name, so two orders can never share a number:
+    // if a number is taken, the database refuses and we simply try another one.
     async saveOrder(order) {
       const { fs, db } = await modules();
-      const ref = await fs.addDoc(fs.collection(db, 'orders'), { ...order, createdAt: fs.serverTimestamp() });
-      return { id: ref.id, number: order.number };
+      let lastErr;
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const number = attempt === 0 && order.number ? order.number : newNumber(attempt < 6 ? 4 : 5);
+        try {
+          await fs.setDoc(fs.doc(db, 'orders', number), { ...order, number, createdAt: fs.serverTimestamp() });
+          return { id: number, number };
+        } catch (e) {
+          lastErr = e;
+          if (!/permission-denied|already-exists/.test((e && (e.code || e.message)) || '')) throw e;
+        }
+      }
+      throw lastErr;
     },
     subscribe(cb, onError) {
       let off = () => {}, dead = false;
       modules().then(({ fs, db }) => {
         if (dead) return;
-        const q = fs.query(fs.collection(db, 'orders'), fs.orderBy('createdAt', 'desc'), fs.limit(200));
+        const q = fs.query(fs.collection(db, 'orders'), fs.orderBy('createdAt', 'desc'), fs.limit(100));
         off = fs.onSnapshot(q, snap => cb(snap.docs.map(d => toOrder(d.id, d.data()))), err => onError && onError(err));
       }).catch(err => onError && onError(err));
       return () => { dead = true; off(); };
     },
-    async setStatus(id, status) {
+    async updateOrder(id, patch) {
       const { fs, db } = await modules();
-      await fs.updateDoc(fs.doc(db, 'orders', id), { status });
+      await fs.updateDoc(fs.doc(db, 'orders', id), patch);
+    },
+    async saveSession(sid, data) {
+      const { fs, db } = await modules();
+      await fs.setDoc(fs.doc(db, 'sessions', sid), { ...data, sid, updatedAt: fs.serverTimestamp() }, { merge: true });
+    },
+    subscribeSessions(cb, onError) {
+      let off = () => {}, dead = false;
+      modules().then(({ fs, db }) => {
+        if (dead) return;
+        const q = fs.query(fs.collection(db, 'sessions'), fs.orderBy('updatedAt', 'desc'), fs.limit(300));
+        off = fs.onSnapshot(q, snap => cb(snap.docs.map(d => toSession(d.id, d.data()))), err => onError && onError(err));
+      }).catch(err => onError && onError(err));
+      return () => { dead = true; off(); };
+    },
+    async purge(days) {
+      const { fs, db } = await modules();
+      // a 1-day safety margin: the rules compare with the server clock, this phone's clock may be a little ahead
+      const oldDocs = async (coll, field, d) => {
+        const cut = fs.Timestamp.fromMillis(Date.now() - (d + 1) * 86400000);
+        let total = 0;
+        for (let round = 0; round < 10; round++) { // up to 4000 per click
+          const snap = await fs.getDocs(fs.query(fs.collection(db, coll), fs.where(field, '<', cut), fs.limit(400)));
+          if (snap.empty) break;
+          const batch = fs.writeBatch(db);
+          snap.docs.forEach(x => batch.delete(x.ref));
+          await batch.commit();
+          total += snap.size;
+          if (snap.size < 400) break;
+        }
+        return total;
+      };
+      return { orders: await oldDocs('orders', 'createdAt', days), sessions: await oldDocs('sessions', 'updatedAt', 3) };
     },
     onAuth(cb) {
       let off = () => {}, dead = false;
