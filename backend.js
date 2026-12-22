@@ -7,27 +7,18 @@
    Then orders are saved in Cloud Firestore and the store reads them in admin.html.
    Also paste firestore.rules into Firestore > Rules and put the store's login email in it. */
 
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
+const FIREBASE_CONFIG = {
   apiKey: "AIzaSyA4SWqpMvzEQlNeKN_IsE3PsTTiNK-gLyI",
   authDomain: "smartgrocery-b4bd2.firebaseapp.com",
   projectId: "smartgrocery-b4bd2",
   storageBucket: "smartgrocery-b4bd2.firebasestorage.app",
   messagingSenderId: "758764773284",
-  appId: "1:758764773284:web:83a1bd2325ee5ecca52b31",
-  measurementId: "G-11FMLZ9HL3"
+  appId: "1:758764773284:web:83a1bd2325ee5ecca52b31"
 };
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+/* Example:
+const FIREBASE_CONFIG = {
+  apiKey: '...', authDomain: 'your-project.firebaseapp.com', projectId: 'your-project', appId: '...'
+};
 */
 
 const Backend = (() => {
