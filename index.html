@@ -203,6 +203,40 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}
 }
+
+/* ===== Apple-inspired look: calm neutral surfaces, big clean title, frosted bars, borderless soft cards, pill buttons ===== */
+:root{
+  --bg:#f5f5f7; --line:rgba(0,0,0,.08); --muted:#6e6e73; --ink:#1d1d1f;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);
+  --glass:rgba(255,255,255,.72);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#000; --card:#1c1c1e; --ink:#f5f5f7; --muted:#98989d; --line:rgba(255,255,255,.1); --glass:rgba(28,28,30,.72); --shadow:0 1px 2px rgba(0,0,0,.4)}
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Arabic","Segoe UI",system-ui,Tahoma,sans-serif}
+.hero{background:transparent;color:var(--ink);margin:0 -16px 8px;padding:26px 16px 6px;border-radius:0}
+.hero h1{font-size:1.85rem;font-weight:800;line-height:1.25}
+.hero p{opacity:1;color:var(--muted);font-size:.95rem}
+.logo{background:var(--card);box-shadow:var(--shadow);width:56px;height:56px;border-radius:16px;font-size:1.9rem}
+.demo-tag{background:var(--brand-l);color:var(--brand-d)}
+.branch-label{opacity:1;color:var(--muted)}
+.branches{background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:12px}
+.branches button{color:var(--ink);border-radius:9px}
+.branches button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}
+.box,.item,.citem,.steps li,.again,.ocard{border:0;border-radius:22px;box-shadow:var(--shadow)}
+.steps li{border-radius:18px}
+.again{background:var(--brand-l)}
+textarea,input[type=text],select{border:0;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:14px}
+textarea:focus,input:focus,select:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 25%,transparent)}
+.btn{border-radius:999px;font-weight:600}
+.btn.ghost{border:0;background:var(--brand-l)}
+.chip,.sortbar button{border:0;background:var(--card);box-shadow:0 0 0 .5px var(--line),0 1px 3px rgba(0,0,0,.05)}
+.sortbar button.on{background:var(--brand);color:#fff}
+.tile{border-radius:18px}
+.bar{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:.5px solid var(--line)}
+.sheet{border-radius:28px 28px 0 0;background:var(--bg)}
+.overlay{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.intro h2{font-size:1.35rem;font-weight:800}
 </style>
 </head>
 <body>
@@ -303,6 +337,14 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="backend.js"></script>
+<script>
+// Shows a red note on screen if the page hits an error (helps find problems on a phone)
+window.addEventListener('error', function (e) {
+  var d = document.getElementById('dbgErr');
+  if (!d) { d = document.createElement('div'); d.id = 'dbgErr'; d.dir = 'ltr'; d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99;background:#b4481d;color:#fff;padding:8px 12px;font:12px/1.4 monospace;word-break:break-all'; document.body.appendChild(d); }
+  d.textContent = 'ERROR: ' + (e.message || 'script failed to load') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : '');
+}, true);
+</script>
 <script>
 /* ============ CONFIG: change these for each store ============ */
 const CONFIG = {
