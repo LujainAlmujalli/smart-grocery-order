@@ -994,10 +994,10 @@ function renderLoc() {
   $('loc').innerHTML = l
     ? `<div class="locok">📍 موقعك محدد${l.acc ? ` (الدقة التقريبية ${Math.round(l.acc)} متر)` : ''}</div>
        ${l.acc > 200 ? '<p class="note">الدقة منخفضة، اكتب العنوان بوضوح.</p>' : ''}
-       ${(!l.t || Date.now() - l.t > 3600000) ? '<p class="note" style="color:var(--warn);font-weight:700">⚠️ هذا موقع محفوظ من قبل. إذا أنت في مكان ثاني اضغط «تحديث».</p>' : ''}
+       ${(!l.t || Date.now() - l.t > 3600000) ? '<p class="note" style="color:var(--warn);font-weight:700">⚠️ هذا موقع محفوظ من قبل. إذا أنت في مكان ثاني اضغط «موقعي الحالي» أو «مكان ثاني».</p>' : ''}
        <div class="ctools" style="margin:8px 0 0"><a class="tbtn" href="${esc(mapsUrl(l))}" target="_blank" rel="noopener">🗺️ افتح الخريطة</a>
-       <button class="tbtn" data-act="locate">تحديث</button><button class="tbtn" data-act="unlocate">إزالة</button></div>`
-    : `<button class="btn ghost block" data-act="locate">📍 حدد موقعي${coverageOn() && CONFIG.requireLocation ? ' (مطلوب)' : ' (اختياري)'}</button><p class="note">${coverageOn() ? 'نختار منه الفرع الأقرب ونتأكد إن عنوانك داخل نطاق التوصيل.' : 'يساعد السائق يوصلك أسرع.'}</p>`;
+       <button class="tbtn" data-act="locate">📍 موقعي الحالي</button><button class="tbtn" data-act="pickLoc">✏️ مكان ثاني</button><button class="tbtn" data-act="unlocate">إزالة</button></div>`
+    : `<button class="btn ghost block" data-act="locate">📍 حدد موقعي${coverageOn() && CONFIG.requireLocation ? ' (مطلوب)' : ' (اختياري)'}</button><button class="tbtn" style="margin-top:8px" data-act="pickLoc">✏️ أبغى التوصيل لمكان ثاني</button><p class="note">${coverageOn() ? 'نختار منه الفرع الأقرب ونتأكد إن عنوانك داخل نطاق التوصيل.' : 'يساعد السائق يوصلك أسرع.'}</p>`;
 }
 
 function renderAll() { renderBranches(); renderBranchStatus(); renderResults(); renderCart(); }
@@ -1037,6 +1037,67 @@ function locate() {
     toast(err && err.code === 1 ? 'ما قدرنا نحدد موقعك. اسمح للموقع من إعدادات المتصفح وجرب مرة ثانية' : 'تعذر تحديد موقعك، تأكد من تشغيل الموقع في جوالك');
   }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
 }
+
+/* ---- choose another place (a relative's house...): drag the pin, or paste a Google Maps link ---- */
+let LEAFLET = null;
+function loadLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  if (LEAFLET) return LEAFLET;
+  LEAFLET = new Promise((res, rej) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(css);
+    const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+    s.onload = () => window.L ? res(window.L) : rej(new Error('no L')); s.onerror = () => rej(new Error('load'));
+    document.head.appendChild(s); setTimeout(() => rej(new Error('timeout')), 10000);
+  }).catch(e => { LEAFLET = null; throw e; });
+  return LEAFLET;
+}
+// understands: "24.71,46.67", https://maps.google.com/?q=24.71,46.67, .../@24.71,46.67,17z, ...!3d24.71!4d46.67
+function parseLatLng(text) {
+  const s = decodeURIComponent(String(text || '')).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const m = s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || s.match(/[?&](?:q|ll|query)=(-?\d+\.\d+)[, ]+(-?\d+\.\d+)/) || s.match(/^\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*$/);
+  if (!m) return null;
+  const lat = +m[1], lng = +m[2];
+  return lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 ? { lat, lng } : null;
+}
+function setLocation(p, announce) {
+  state.loc = { lat: p.lat, lng: p.lng, acc: p.acc || null, t: Date.now(), manual: !!p.manual };
+  store('loc', JSON.stringify(state.loc)); renderLoc();
+  const cov = coverage(state.loc);
+  if (cov && !cov.ok) toast('هذا المكان خارج نطاق التوصيل');
+  else if (!applyCoverage(true) && announce) toast('تم تحديد المكان ✓');
+  renderCart(); renderBranchStatus();
+}
+function openPicker() {
+  closePicker();
+  const d = document.createElement('div'); d.id = 'picker';
+  d.style.cssText = 'position:fixed;inset:0;z-index:30;background:var(--card,#fff);display:flex;flex-direction:column';
+  d.innerHTML = `<div style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)"><b>اختر مكان التوصيل</b><button class="tbtn" id="pkX">إغلاق</button></div>
+    <div id="pkMap" style="flex:1;min-height:200px;background:#e8e8ed;display:grid;place-items:center;color:#666">جاري تحميل الخريطة...</div>
+    <div style="padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px">
+      <p class="note" id="pkNote" style="margin:0">حرّك الدبوس أو اضغط على الخريطة لمكان البيت.</p>
+      <div class="ctools" style="margin:0"><button class="tbtn" id="pkMe">📍 موقعي الحالي</button></div>
+      <input id="pkLink" type="text" dir="ltr" placeholder="أو الصق رابط من خرائط قوقل" style="padding:10px;border:1px solid var(--line);border-radius:12px;font-size:16px">
+      <button class="btn block" id="pkOk">تأكيد هذا المكان</button></div>`;
+  document.body.appendChild(d); document.body.classList.add('lock');
+  const start = state.loc || { lat: branchObj().lat || 24.7136, lng: branchObj().lng || 46.6753 };
+  const pick = { lat: start.lat, lng: start.lng }; let marker = null, map = null;
+  const note = t => { const n = $('pkNote'); if (n) n.textContent = t; };
+  const move = (p, pan) => { pick.lat = p.lat; pick.lng = p.lng; if (marker) marker.setLatLng([p.lat, p.lng]); if (map && pan) map.setView([p.lat, p.lng], 17); };
+  loadLeaflet().then(L => {
+    const el = $('pkMap'); if (!el) return; el.textContent = '';
+    map = L.map(el, { zoomControl: true }).setView([pick.lat, pick.lng], state.loc ? 17 : 13);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+    marker = L.marker([pick.lat, pick.lng], { draggable: true }).addTo(map);
+    marker.on('dragend', () => { const p = marker.getLatLng(); pick.lat = p.lat; pick.lng = p.lng; });
+    map.on('click', e => move({ lat: e.latlng.lat, lng: e.latlng.lng }, false));
+    setTimeout(() => map.invalidateSize(), 100);
+  }).catch(() => { const el = $('pkMap'); if (el) el.innerHTML = '<div style="padding:20px;text-align:center">تعذر تحميل الخريطة.<br>افتح خرائط قوقل، اضغط مطولاً على بيتك، انسخ الرابط أو الإحداثيات والصقها تحت.</div>'; });
+  $('pkX').onclick = closePicker;
+  $('pkMe').onclick = () => { if (!navigator.geolocation) return note('جوالك ما يدعم تحديد الموقع'); note('جاري التحديد...'); navigator.geolocation.getCurrentPosition(p => { move({ lat: p.coords.latitude, lng: p.coords.longitude }, true); note('تم. حرّك الدبوس إذا تبغى مكان ثاني.'); }, () => note('ما قدرنا نحدد موقعك. اسمح للموقع أو استخدم الخريطة.'), { enableHighAccuracy: true, timeout: 15000 }); };
+  $('pkLink').oninput = e => { const p = parseLatLng(e.target.value); if (p) { move(p, true); note('قرأنا المكان من الرابط ✓'); } else if (e.target.value.trim()) note('ما قدرنا نقرأ الرابط. الروابط المختصرة (goo.gl) ما تنقرأ، افتحها وانسخ الرابط الطويل أو الإحداثيات.'); };
+  $('pkOk').onclick = () => { setLocation({ lat: +pick.lat.toFixed(6), lng: +pick.lng.toFixed(6), manual: true }, true); closePicker(); };
+}
+function closePicker() { const d = $('picker'); if (d) { d.remove(); if (!$('overlay').classList.contains('open')) document.body.classList.remove('lock'); } }
 
 function wipeMyData() {
   ['name', 'addr', 'phone', 'branch', 'loc', 'last', 'photo', 'pay'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
@@ -1307,6 +1368,7 @@ document.addEventListener('click', e => {
   else if (act === 'clearNo') { state.confirmClear = false; renderCtools(); }
   else if (act === 'clearYes') removeKeys(Object.keys(state.cart));
   else if (act === 'locate') locate();
+  else if (act === 'pickLoc') openPicker();
   else if (act === 'unlocate') { state.loc = null; store('loc', ''); renderLoc(); renderCart(); }
   else if (act === 'photoPick') $('photoFile').click();
   else if (act === 'photoClear') { state.photo = null; store('photo', ''); renderPhoto(); }
