@@ -15,6 +15,13 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "758764773284",
   appId: "1:758764773284:web:83a1bd2325ee5ecca52b31"
 };
+
+// Protection against fake orders from scripts (reCAPTCHA through Firebase App Check). OPTIONAL, free:
+//  1) Register the site at https://www.google.com/recaptcha/admin (type v3, domain lujainalmujalli.github.io)
+//  2) Firebase console > Build > App Check > Apps > register the web app with reCAPTCHA v3 and the SECRET key
+//  3) paste the SITE key between the quotes below, upload this file, test an order
+//  4) only then, in App Check > Firestore, press Enforce. (Enforce before step 3 and every order is refused.)
+const APPCHECK_SITE_KEY = '';
 /* Example:
 const FIREBASE_CONFIG = {
   apiKey: '...', authDomain: 'your-project.firebaseapp.com', projectId: 'your-project', appId: '...'
@@ -101,6 +108,12 @@ const Backend = (() => {
         [app, fs, auth] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-auth.js')]);
       }
       const a = app.initializeApp(FIREBASE_CONFIG);
+      if (APPCHECK_SITE_KEY && !window.__FIREBASE_MODULES__) {
+        try {
+          const ac = await import(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-app-check.js`);
+          ac.initializeAppCheck(a, { provider: new ac.ReCaptchaV3Provider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
+        } catch (e) { console.error('App Check', e); }
+      }
       return { fs, auth, db: fs.getFirestore(a), au: auth.getAuth(a) };
     })();
     modules.p.catch(() => { modules.p = null; }); // a failed download must not be remembered: the next try starts again
