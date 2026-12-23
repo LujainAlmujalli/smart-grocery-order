@@ -44,6 +44,18 @@ Many local stores receive orders as messy WhatsApp messages, and staff lose time
 | `backend.js` | Saves and reads orders (Firebase, or browser-only demo mode) |
 | `firestore.rules` | Database access rules |
 | `privacy.html` | Privacy policy and terms |
+| `tests/` | Automated browser tests |
+
+## Security
+
+- Database rules: customers can create an order but cannot read, change or delete any. Only the staff account can.
+- Text entered by customers is escaped before it is shown.
+- Fake-order protection: a hidden field, a 45-second wait between orders and a limit of 5 orders an hour per device. This stops accidental repeats and simple bots only.
+- reCAPTCHA through Firebase App Check is prepared in `backend.js` but not active. It needs a site key.
+
+## Tests
+
+205 automated checks run in a real browser with Playwright. They cover search, cart, store rules, ordering, the staff dashboard, invoices and input safety. See [tests/README.md](tests/README.md).
 
 ## Try it locally
 
