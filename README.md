@@ -4,8 +4,6 @@ An Arabic, mobile-first ordering system for groceries, restaurants and cafés.
 
 The customer types a whole shopping list in one line, for example `لبنة قشطة تفاح`, and picks from the matching products. The order reaches the store organized, on a staff dashboard and on WhatsApp.
 
-**Live demo:** https://lujainalmujalli.github.io/smart-grocery-order/
-
 > Working prototype. The products, prices and branch phone numbers are examples.
 
 ## Why I built it

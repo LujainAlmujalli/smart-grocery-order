@@ -1,6 +1,10 @@
 // Paste this in Firebase console > Firestore Database > Rules, then press Publish.
-// BEFORE publishing: replace the email below with the email of the store's login account.
-// Anyone can CREATE an order (customers are not logged in), but only the listed staff email can READ or update orders.
+// BEFORE publishing: replace the email below with the email of the store's login account (write it in lowercase letters only).
+//
+// Who can do what:
+//   customers (not logged in): create ONE new order, and write their own anonymous visit record. Nothing else. They can never read anything.
+//   store staff (the email below): read orders and visits, move an order along (status + invoice lines),
+//   and delete OLD records (orders older than 30 days, visits older than 2 days) to keep the data small.
 
 rules_version = '2';
 service cloud.firestore {
@@ -14,26 +18,65 @@ service cloud.firestore {
     match /orders/{orderId} {
       allow read: if isStaff();
 
-      // staff may only change the status field
+      // staff may only change: status, the invoice lines (fulfil) and the final total
       allow update: if isStaff()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        && request.resource.data.status in ['new', 'preparing', 'done', 'cancelled'];
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'fulfil', 'finalTotal'])
+        && request.resource.data.status in ['new', 'preparing', 'delivering', 'done', 'cancelled']
+        && (!('fulfil' in request.resource.data) || (request.resource.data.fulfil is list && request.resource.data.fulfil.size() <= 60))
+        && (!('finalTotal' in request.resource.data) || request.resource.data.finalTotal is number);
 
-      allow delete: if false;
+      // only orders older than 30 days can be deleted (cleanup)
+      allow delete: if isStaff() && resource.data.createdAt < request.time - duration.value(30, 'd');
 
-      allow create: if request.resource.data.keys().hasOnly(['number', 'createdAt', 'status', 'branch', 'name', 'phone', 'address', 'loc', 'items', 'total', 'saved', 'photo', 'consent'])
+      // The order number is the document name. Creating over an existing number is an update, which customers can't do,
+      // so two orders can never share a number.
+      allow create: if request.resource.data.keys().hasOnly(['number', 'createdAt', 'status', 'branch', 'name', 'phone', 'address', 'loc', 'items', 'subtotal', 'deliveryFee', 'total', 'saved', 'payment', 'photo', 'consent'])
+        && orderId.matches('^[0-9]{4,5}$')
+        && request.resource.data.number == orderId
         && request.resource.data.status == 'new'
         && request.resource.data.createdAt == request.time
         && request.resource.data.consent == true
-        && request.resource.data.number is string && request.resource.data.number.size() <= 12
         && request.resource.data.branch is string && request.resource.data.branch.size() <= 40
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
         && request.resource.data.phone is string && request.resource.data.phone.matches('^9665[0-9]{8}$')
         && request.resource.data.address is string && request.resource.data.address.size() > 0 && request.resource.data.address.size() <= 300
         && request.resource.data.items is list && request.resource.data.items.size() >= 1 && request.resource.data.items.size() <= 60
-        && request.resource.data.total is number
+        && request.resource.data.items[0] is map && request.resource.data.items[request.resource.data.items.size() - 1] is map
+        && request.resource.data.subtotal is number && request.resource.data.subtotal >= 0 && request.resource.data.subtotal < 100000
+        && request.resource.data.deliveryFee is number && request.resource.data.deliveryFee >= 0 && request.resource.data.deliveryFee < 1000
+        && request.resource.data.total is number && request.resource.data.total >= 0 && request.resource.data.total < 100000
+        && request.resource.data.payment is string && request.resource.data.payment.size() <= 20
         && (request.resource.data.photo == null
             || (request.resource.data.photo is string && request.resource.data.photo.size() < 700000));
+    }
+
+    // Anonymous visit records (no name, no phone): used for "who is ordering now" and "abandoned carts".
+    match /sessions/{sid} {
+      allow read: if isStaff();
+      allow delete: if isStaff() && resource.data.updatedAt < request.time - duration.value(2, 'd');
+
+      allow create: if validSession(sid);
+      allow update: if validSession(sid)
+        && request.resource.data.sid == resource.data.sid
+        && request.resource.data.startedAt == resource.data.startedAt;
+
+      function validSession(id) {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['sid', 'startedAt', 'updatedAt', 'branch', 'stage', 'count', 'total', 'itemsText', 'searches', 'missing', 'blocker', 'orderNumber'])
+          && id.matches('^[a-z0-9]{12,24}$')
+          && d.sid == id
+          && d.updatedAt == request.time
+          && d.startedAt is number
+          && d.branch is string && d.branch.size() <= 40
+          && d.stage in ['browse', 'cart', 'checkout', 'blocked', 'ordered']
+          && d.count is number && d.count >= 0 && d.count < 1000
+          && d.total is number && d.total >= 0 && d.total < 100000
+          && d.itemsText is string && d.itemsText.size() <= 600
+          && d.searches is string && d.searches.size() <= 300
+          && d.missing is string && d.missing.size() <= 300
+          && (d.blocker == null || (d.blocker is string && d.blocker.size() <= 20))
+          && (d.orderNumber == null || (d.orderNumber is string && d.orderNumber.size() <= 6));
+      }
     }
   }
 }
