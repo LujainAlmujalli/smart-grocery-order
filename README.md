@@ -1,65 +1,69 @@
-# Smart Grocery Order Page
+# Smart Order Page | نظام طلبات توصيل ذكي بالعربي
 
-A simple, mobile-first ordering page for supermarkets that still take orders by WhatsApp.
+An Arabic, mobile-first ordering system for groceries, restaurants and cafés.
 
-The customer types a whole shopping list in one line, for example `لبنة قشطة تفاح عصير`.
-The page splits the list, shows every related product for each word, sorts by price, and sends a clean, ready-to-send order to the branch on WhatsApp.
+The customer types a whole shopping list in one line, for example `لبنة قشطة تفاح`, and picks from the matching products. The order reaches the store organized, on a staff dashboard and on WhatsApp.
 
-> This is a demo. The catalog and prices are fake.
+**Live demo:** https://lujainalmujalli.github.io/smart-grocery-order/
+
+> Working prototype. The products, prices and branch phone numbers are examples.
 
 ## Why I built it
 
-Many local supermarkets receive orders as messy WhatsApp messages. Staff lose time asking
-"which brand? how many? what address?". This page makes the order complete before it reaches the branch.
+Many local stores receive orders as messy WhatsApp messages, and staff lose time asking "which brand? how many? what address?". This page makes the order complete before it reaches the branch.
 
-## Features
+## For the customer
 
-- Smart list search in Arabic (handles typos, "ال", and the "و" conjunction)
-- Results grouped by each item in the list
-- Sort by best match, lowest price, or highest price
-- Different stock per branch (an item can be out of stock in one branch only)
-- Cart with quantities and an approximate total
-- One tap to open WhatsApp with the full order already written
-- Free-text "special request" when a product is not found
-- Works on any phone, no login, no app to install
+- Arabic list search that handles synonyms, letter variants (`لبنه` / `لبنة`) and single typos
+- Ordered substitutes for each product: first, second, third, or "don't bring it"
+- Current location or another place on the map, with the nearest branch chosen automatically
+- Delivery area check, minimum order, delivery fee and opening hours for each branch
+- Cash or card (mada) on delivery
+- Right-to-left layout with dark mode
+- One button that clears the customer's saved details from their device
 
-## How it works
+## For the store
 
-1. `parseList()` splits the customer's text into items.
-2. `search()` normalizes Arabic letters and finds matching products.
-3. If nothing matches exactly, it tries again and forgives one typo.
-4. The cart builds a WhatsApp link: `https://wa.me/<phone>?text=<order>`.
+- Staff dashboard with login: new, preparing, delivering, delivered
+- Invoice that records each item as available, substituted or unavailable, ready to print
+- Ready-to-send WhatsApp messages for each stage
+- Insights: searches with no results, abandoned carts and the reason they stopped
 
 ## Tech
 
-HTML, CSS and vanilla JavaScript in one file. No backend and no database for the demo.
+- HTML, CSS and vanilla JavaScript, with no build step
+- Firebase: Cloud Firestore and Authentication
+- Leaflet for the map
+- GitHub Pages for hosting
 
-## Run it
+## Files
 
-Open `index.html` in a browser.
+| File | Purpose |
+| --- | --- |
+| `index.html` | Customer ordering page |
+| `admin.html` | Staff dashboard |
+| `store.config.js` | Store settings: name, branches, rules, products |
+| `backend.js` | Saves and reads orders (Firebase, or browser-only demo mode) |
+| `firestore.rules` | Database access rules |
+| `privacy.html` | Privacy policy and terms |
 
-## Publish it for free (GitHub Pages)
+## Try it locally
 
-1. Upload `index.html` and `README.md` to a new GitHub repository.
-2. Go to **Settings → Pages**.
-3. Under **Branch**, choose `main` and `/ (root)`, then save.
-4. After a minute your site is live at `https://<your-username>.github.io/<repository-name>/`.
+1. In `backend.js`, set `FIREBASE_CONFIG = null`. Orders then stay in your browser only.
+2. Run `python3 -m http.server` in the project folder.
+3. Open `http://localhost:8000` for the customer page and `http://localhost:8000/admin.html` for the dashboard.
 
-## Use it for a real store
+## Set it up for a store
 
-Edit the `CONFIG` block at the top of the script:
+1. Edit `store.config.js`: store name, branches, delivery rules, products and legal details. Set `demo` to `false`.
+2. Create a Firebase project and paste its web config into `backend.js`.
+3. Create the staff account in Firebase Authentication.
+4. Put the staff email in `firestore.rules` and publish the rules in the Firebase console.
+5. Send a test order and move it through every stage before going live.
 
-- `storeName`: the store name
-- `branches`: each branch name and WhatsApp number (country code + number, no `+` and no leading `0`)
+## License
 
-Then replace the demo products in the catalog with the store's real products and prices.
-
-## Roadmap
-
-- Read products and prices from a Google Sheet so the store can update them
-- Use an AI model to understand longer and messier requests
-- Order history and repeat last order
-- Send the order automatically with WhatsApp Business API
+© 2026 Lujain Almujalli. All rights reserved. See [LICENSE.md](LICENSE.md).
 
 ## Author
 
