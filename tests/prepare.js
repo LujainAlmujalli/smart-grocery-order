@@ -9,7 +9,7 @@ const cp = (f, d, to) => fs.copyFileSync(path.join(ROOT, f), here(d, to || path.
 ['site', 'fb', 'rest'].forEach(d => fs.rmSync(here(d), { recursive: true, force: true }));
 ['site', 'fb', 'out'].forEach(d => fs.mkdirSync(here(d), { recursive: true }));
 
-const PAGES = ['index.html', 'admin.html', 'store.config.js', 'privacy.html'];
+const PAGES = ['index.html', 'admin.html', 'store.config.js', 'privacy.html', 'logo.svg', 'apple-touch-icon.png'];
 PAGES.forEach(f => { cp(f, 'site'); cp(f, 'fb'); });
 
 const be = fs.readFileSync(path.join(ROOT, 'backend.js'), 'utf8');

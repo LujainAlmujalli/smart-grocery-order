@@ -17,7 +17,7 @@ const FIREBASE_CONFIG = {
 };
 
 // Protection against fake orders from scripts (reCAPTCHA through Firebase App Check). OPTIONAL, free:
-//  1) Register the site at https://www.google.com/recaptcha/admin (type v3, domain lujainalmujalli.github.io)
+//  1) Register the site at https://www.google.com/recaptcha/admin (type v3, domain yabaqala.com)
 //  2) Firebase console > Build > App Check > Apps > register the web app with reCAPTCHA v3 and the SECRET key
 //  3) paste the SITE key between the quotes below, upload this file, test an order
 //  4) only then, in App Check > Firestore, press Enforce. (Enforce before step 3 and every order is refused.)

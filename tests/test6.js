@@ -9,7 +9,7 @@ const FAKE = () => { window.__opens = 0; window.open = () => { window.__opens++;
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
   console.log('viewport', JSON.stringify(page.viewportSize()), (await page.evaluate(() => navigator.userAgent)).slice(0, 70));
   await page.goto('file://' + ROOT + '/tests/site/index.html'); await page.evaluate(FAKE); await page.evaluate(NEUT);
-  check('page loads on the iPhone profile with store name', (await page.innerText('#storeName')) === 'سوبرماركت تجريبي');
+  check('page loads on the iPhone profile with store name', (await page.innerText('#storeName')) === 'يا بقالة');
   check('footer: privacy link + author credit', (await page.innerText('#foot')).includes('الخصوصية والشروط') && (await page.innerText('#foot')).includes('لجين المجلي'));
   check('no horizontal scroll at 393px', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
   await page.screenshot({ path: 'out/home.png' });
@@ -48,7 +48,7 @@ const FAKE = () => { window.__opens = 0; window.open = () => { window.__opens++;
   // privacy page
   const pp = await ctx.newPage(); const perrs = []; pp.on('pageerror', e => perrs.push(e.message));
   await pp.goto('file://' + ROOT + '/tests/site/privacy.html'); const pt = await pp.innerText('body');
-  check('privacy page: sections + store name', pt.includes('حقوقك') && pt.includes('شروط الطلب') && pt.includes('سوبرماركت تجريبي'));
+  check('privacy page: sections + store name', pt.includes('حقوقك') && pt.includes('شروط الطلب') && pt.includes('يا بقالة'));
   check('privacy page: reminds the store to fill its legal details', pt.includes('يكمل المتجر'));
   check('privacy page: retention + copyright', pt.includes('90') && pt.includes('لجين المجلي'));
   await pp.screenshot({ path: 'out/privacy.png', fullPage: false });

@@ -11,7 +11,7 @@
  */
 /* ============ 1) STORE SETTINGS ============ */
 const CONFIG = {
-  storeName: 'سوبرماركت تجريبي',
+  storeName: 'يا بقالة',
   type: 'grocery',        // 'grocery' (بقالة / سوبرماركت) or 'restaurant' (مطعم / كافيه). Only changes wording and icons.
   text: {
     tagline: 'اطلب مقاضيك وتوصلك لين البيت',
@@ -30,7 +30,8 @@ const CONFIG = {
   },
   // ---- who built the page (shown in the footer). Remove only with the author's written permission ----
   credit: { name: 'لجين المجلي', year: 2026 },
-  logo: '🛒',            // an emoji, or the store's logo letters
+  logo: '🛒',            // an emoji, or the store's logo letters (used when logoImage is '')
+  logoImage: 'logo.svg', // the store's logo file, next to index.html. '' = use the emoji above
   brandColor: '#1f7a4d', // the store's main color
   demo: true,            // TEST MODE: lets ?phone=9665XXXXXXXX in the link override the branch numbers. Set to false for a real store!
   currency: 'ريال',
